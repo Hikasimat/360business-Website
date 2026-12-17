@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Next.js & OpenNext / Cloudflare build outputs
+.next/
+.open-next/
+.wrangler/
+out/
+build/
+dist/
+coverage/
+next-env.d.ts
+*.tsbuildinfo
+
+# Local environment & secrets
+.env*
+.dev.vars
+!.env.example
+.env.local
+# OS & logs
+.DS_Store
+*.log

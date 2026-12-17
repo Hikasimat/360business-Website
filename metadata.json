@@ -1,0 +1,6 @@
+{
+  "name": "Plus Chronicle — Global News & Editorial Platform",
+  "description": "An elegant global news platform covering Industries, Technology, and Economics across key international markets, published in partnership with Plus UAE.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

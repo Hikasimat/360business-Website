@@ -1,0 +1,163 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Fonts: fine sharp pencil strokes & flowing silk elegance (loaded via next/font) */
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-body: var(--font-crimson), "Crimson Pro", Georgia, "Times New Roman", serif;
+
+  /* Core Palette: Bright Red Header + Warm Turmeric-Gold Milk Body */
+  --color-crimson-bright: #E52222;
+  --color-crimson-deep: #9E1414;
+  --color-crimson-dark: #7A0E0E;
+  --color-turmeric-milk: #F6E5AE;
+  --color-turmeric-cream: #FCF4DA;
+  --color-turmeric-deep: #EAD28C;
+  --color-gold-hairline: #CEB36B;
+  --color-ink: #19130D;
+  --color-ink-muted: #4D3F2E;
+  --color-ink-subtle: #6D5B45;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-turmeric-milk);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-turmeric-milk);
+    background-image: radial-gradient(
+      ellipse at 50% 0%,
+      rgba(255, 249, 224, 0.55) 0%,
+      rgba(246, 229, 174, 0) 68%
+    );
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-silk {
+    font-family: var(--font-display);
+  }
+
+  /* Refined sharp-edged focus rings for keyboard accessibility */
+  :focus-visible {
+    outline: 2px solid #0a0a0a;
+    outline-offset: 2px;
+  }
+}
+
+.headline-balance {
+  text-wrap: balance;
+}
+
+.silk-italic {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.025em;
+}
+
+.pencil-rule {
+  border-color: var(--color-gold-hairline);
+}
+
+.tabular-figures {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Floating silk typography — airy elevation and gentle weightless drift */
+@keyframes silkFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+@keyframes silkFloatGentle {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -2.5px, 0);
+  }
+}
+
+.font-float-hero {
+  display: inline-block;
+  letter-spacing: 0.018em;
+  text-shadow:
+    0 10px 24px rgba(25, 19, 13, 0.16),
+    0 2px 5px rgba(25, 19, 13, 0.09);
+  animation: silkFloat 5.6s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  will-change: transform;
+}
+
+.font-float-silk {
+  text-shadow:
+    0 6px 16px rgba(25, 19, 13, 0.12),
+    0 1px 2px rgba(25, 19, 13, 0.06);
+  animation: silkFloatGentle 6.8s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  animation-delay: -1.8s;
+  will-change: transform;
+}
+
+.font-float-card {
+  letter-spacing: 0.012em;
+  text-shadow:
+    0 7px 18px rgba(25, 19, 13, 0.13),
+    0 1px 3px rgba(25, 19, 13, 0.06);
+  transition:
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    text-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 150ms ease;
+}
+
+.group:hover .font-float-card {
+  transform: translate3d(0, -3px, 0);
+  text-shadow:
+    0 12px 24px rgba(25, 19, 13, 0.18),
+    0 2px 6px rgba(184, 22, 22, 0.1);
+}
+
+.font-float-nav {
+  letter-spacing: 0.03em;
+  text-shadow: 0 5px 14px rgba(10, 10, 10, 0.22);
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    text-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 150ms ease;
+}
+
+.font-float-nav:hover {
+  transform: translate3d(0, -2px, 0);
+  text-shadow: 0 8px 18px rgba(10, 10, 10, 0.16);
+}
+
+.font-float-prose {
+  text-shadow: 0 2px 8px rgba(25, 19, 13, 0.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
