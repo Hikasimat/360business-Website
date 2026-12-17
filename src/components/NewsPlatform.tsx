@@ -24,6 +24,7 @@ import { ArticleReaderModal } from './ArticleReaderModal';
 import { BriefingModal } from './BriefingModal';
 import { CookieConsent } from './CookieConsent';
 import { Footer } from './Footer';
+import { LandingSplash } from './LandingSplash';
 
 const SAVED_ARTICLES_KEY = 'plus_chronicle_saved_ids_v1';
 
@@ -56,12 +57,14 @@ export function NewsPlatform({
   const [activeArticle, setActiveArticle] = useState<NewsArticle | null>(null);
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [isBriefingOpen, setIsBriefingOpen] = useState(false);
+  const [briefingMode, setBriefingMode] = useState<'subscribe' | 'unsubscribe'>('subscribe');
 
   const [cookiePreferences, setCookiePreferences] = useState<CookiePreferences>(
     DEFAULT_COOKIE_PREFERENCES
   );
   const [hasHydratedPreferences, setHasHydratedPreferences] = useState(false);
   const [isCookieModalOpen, setIsCookieModalOpen] = useState(false);
+  const [showLanding, setShowLanding] = useState(true);
 
   useEffect(() => {
     setSavedIds(loadSavedIds());
@@ -458,6 +461,10 @@ export function NewsPlatform({
           setShowSavedOnly(false);
         }}
         onOpenCookieSettings={() => setIsCookieModalOpen(true)}
+        onOpenUnsubscribe={() => {
+          setBriefingMode('unsubscribe');
+          setIsBriefingOpen(true);
+        }}
         cookieSummary={cookieSummary}
       />
 
@@ -473,10 +480,22 @@ export function NewsPlatform({
       <BriefingModal
         isOpen={isBriefingOpen}
         defaultCountry={selectedCountry}
-        onClose={() => setIsBriefingOpen(false)}
+        initialMode={briefingMode}
+        onClose={() => {
+          setIsBriefingOpen(false);
+          setBriefingMode('subscribe');
+        }}
       />
 
-      {hasHydratedPreferences && (
+      {showLanding && (
+        <LandingSplash
+          leadArticle={lead ?? initialArticles[0] ?? null}
+          onComplete={() => setShowLanding(false)}
+          onSelectArticle={setActiveArticle}
+        />
+      )}
+
+      {!showLanding && hasHydratedPreferences && (
         <CookieConsent
           preferences={cookiePreferences}
           isModalOpen={isCookieModalOpen}

@@ -151,6 +151,44 @@
   text-shadow: 0 2px 8px rgba(25, 19, 13, 0.06);
 }
 
+/* Minimalist 5-second editorial landing screen animations */
+@keyframes landingProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes landingReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.landing-progress-bar {
+  transform-origin: left center;
+  animation: landingProgress 5s linear forwards;
+}
+
+.landing-reveal {
+  animation: landingReveal 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.landing-reveal-delay-1 {
+  animation: landingReveal 750ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+}
+
+.landing-reveal-delay-2 {
+  animation: landingReveal 800ms cubic-bezier(0.16, 1, 0.3, 1) 240ms both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

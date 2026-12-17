@@ -4,7 +4,7 @@ import { fetchSitemapArticles } from '@/lib/websiteApi';
 export const revalidate = 300;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/+$/, '');
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://worldbusiness360.com').replace(/\/+$/, '');
   const articles = await fetchSitemapArticles();
 
   const entries: MetadataRoute.Sitemap = [

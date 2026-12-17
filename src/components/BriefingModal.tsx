@@ -9,10 +9,17 @@ import { getOrCreateVisitorToken } from '../lib/visitorClient';
 interface BriefingModalProps {
   isOpen: boolean;
   defaultCountry: CountryCode | null;
+  initialMode?: 'subscribe' | 'unsubscribe';
   onClose: () => void;
 }
 
-export function BriefingModal({ isOpen, defaultCountry, onClose }: BriefingModalProps) {
+export function BriefingModal({
+  isOpen,
+  defaultCountry,
+  initialMode = 'subscribe',
+  onClose,
+}: BriefingModalProps) {
+  const [mode, setMode] = useState<'subscribe' | 'unsubscribe'>(initialMode);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -20,15 +27,19 @@ export function BriefingModal({ isOpen, defaultCountry, onClose }: BriefingModal
   const [edition, setEdition] = useState<string>(defaultCountry ?? 'ALL');
   const [consentGiven, setConsentGiven] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
+  const [completedAction, setCompletedAction] = useState<'subscribed' | 'unsubscribed' | null>(null);
+  const [completedEmail, setCompletedEmail] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
+      setMode(initialMode);
       setEdition(defaultCountry ?? 'ALL');
       setErrorMessage(null);
+      setCompletedAction(null);
+      setCompletedEmail(null);
     }
-  }, [isOpen, defaultCountry]);
+  }, [isOpen, defaultCountry, initialMode]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -45,7 +56,11 @@ export function BriefingModal({ isOpen, defaultCountry, onClose }: BriefingModal
     event.preventDefault();
     const trimmed = email.trim();
     if (!trimmed) {
-      setErrorMessage('Please enter your email address to receive the morning edition.');
+      setErrorMessage(
+        mode === 'unsubscribe'
+          ? 'Please enter the email address you wish to unsubscribe.'
+          : 'Please enter your email address to receive the morning edition.'
+      );
       return;
     }
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -53,7 +68,8 @@ export function BriefingModal({ isOpen, defaultCountry, onClose }: BriefingModal
       setErrorMessage('Please enter a valid email address (for example, reader@company.com).');
       return;
     }
-    if (!consentGiven) {
+
+    if (mode === 'subscribe' && !consentGiven) {
       setErrorMessage('Please confirm your consent to receive news notifications and updates.');
       return;
     }
@@ -62,31 +78,43 @@ export function BriefingModal({ isOpen, defaultCountry, onClose }: BriefingModal
     setIsSubmitting(true);
 
     try {
-      const response = await fetch('/api/briefing', {
+      const endpoint = mode === 'unsubscribe' ? '/api/unsubscribe' : '/api/briefing';
+      const bodyPayload =
+        mode === 'unsubscribe'
+          ? { email: trimmed }
+          : {
+              email: trimmed,
+              name: name.trim(),
+              phone: phone.trim(),
+              company_name: companyName.trim(),
+              edition,
+              consent_given: consentGiven,
+              visitor_token: getOrCreateVisitorToken(),
+              source_page: typeof window !== 'undefined' ? window.location.pathname : '/',
+            };
+
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: trimmed,
-          name: name.trim(),
-          phone: phone.trim(),
-          company_name: companyName.trim(),
-          edition,
-          consent_given: consentGiven,
-          visitor_token: getOrCreateVisitorToken(),
-          source_page: typeof window !== 'undefined' ? window.location.pathname : '/',
-        }),
+        body: JSON.stringify(bodyPayload),
       });
 
       const payload = (await response.json()) as { error?: string };
 
       if (!response.ok) {
-        setErrorMessage(payload.error ?? 'Unable to complete subscription right now.');
+        setErrorMessage(
+          payload.error ??
+            (mode === 'unsubscribe'
+              ? 'Unable to unsubscribe right now.'
+              : 'Unable to complete subscription right now.')
+        );
         return;
       }
 
-      setSubmittedEmail(trimmed);
+      setCompletedEmail(trimmed);
+      setCompletedAction(mode === 'unsubscribe' ? 'unsubscribed' : 'subscribed');
     } catch {
-      setErrorMessage('Network error while subscribing. Please try again.');
+      setErrorMessage('Network error while processing your request. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -106,7 +134,7 @@ export function BriefingModal({ isOpen, defaultCountry, onClose }: BriefingModal
       <div className="w-full max-w-lg bg-[#FCF4DA] border border-[#19130D] rounded-none shadow-2xl max-h-[92vh] overflow-y-auto">
         <div className="bg-[#E52222] px-6 py-4 flex items-center justify-between border-b border-[#B81616]">
           <h2 id="briefing-modal-title" className="font-silk text-2xl font-semibold text-white">
-            Daily Editorial Briefing
+            {mode === 'unsubscribe' ? 'Unsubscribe from Briefing' : 'Daily Editorial Briefing'}
           </h2>
           <button
             type="button"
@@ -119,28 +147,74 @@ export function BriefingModal({ isOpen, defaultCountry, onClose }: BriefingModal
         </div>
 
         <div className="p-6 sm:p-8">
-          {submittedEmail ? (
+          {!completedAction && (
+            <div className="flex border-b border-[#CEB36B] mb-5">
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('subscribe');
+                  setErrorMessage(null);
+                }}
+                className={`px-4 py-2 font-silk text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
+                  mode === 'subscribe'
+                    ? 'border-[#E52222] text-[#19130D]'
+                    : 'border-transparent text-[#6D5B45] hover:text-[#19130D]'
+                }`}
+              >
+                Subscribe
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('unsubscribe');
+                  setErrorMessage(null);
+                }}
+                className={`px-4 py-2 font-silk text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
+                  mode === 'unsubscribe'
+                    ? 'border-[#E52222] text-[#19130D]'
+                    : 'border-transparent text-[#6D5B45] hover:text-[#19130D]'
+                }`}
+              >
+                Unsubscribe
+              </button>
+            </div>
+          )}
+
+          {completedAction && completedEmail ? (
             <div className="space-y-4">
               <div className="inline-flex items-center gap-2 text-[#19130D] font-silk text-xl font-semibold">
                 <Check size={20} className="text-[#B81616]" aria-hidden="true" />
-                <span>Subscription Confirmed</span>
+                <span>
+                  {completedAction === 'unsubscribed'
+                    ? 'Unsubscribed Successfully'
+                    : 'Subscription Confirmed'}
+                </span>
               </div>
-              <p className="text-base leading-relaxed text-[#3B3022]">
-                Updates for{' '}
-                <strong className="font-semibold text-[#19130D]">
-                  {edition === 'ALL'
-                    ? 'All International Editions'
-                    : COUNTRIES.find((c) => c.code === edition)?.name ?? edition}
-                </strong>{' '}
-                will be delivered to{' '}
-                <strong className="font-semibold text-[#19130D]">{submittedEmail}</strong> whenever
-                new articles are published.
-              </p>
+              {completedAction === 'unsubscribed' ? (
+                <p className="text-base leading-relaxed text-[#3B3022]">
+                  <strong className="font-semibold text-[#19130D]">{completedEmail}</strong> has
+                  been removed from 360 Business article notifications. You can re-subscribe here
+                  anytime.
+                </p>
+              ) : (
+                <p className="text-base leading-relaxed text-[#3B3022]">
+                  Updates for{' '}
+                  <strong className="font-semibold text-[#19130D]">
+                    {edition === 'ALL'
+                      ? 'All International Editions'
+                      : COUNTRIES.find((c) => c.code === edition)?.name ?? edition}
+                  </strong>{' '}
+                  will be delivered to{' '}
+                  <strong className="font-semibold text-[#19130D]">{completedEmail}</strong>{' '}
+                  whenever new articles are published.
+                </p>
+              )}
               <div className="pt-2 flex items-center justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => {
-                    setSubmittedEmail(null);
+                    setCompletedAction(null);
+                    setCompletedEmail(null);
                     setName('');
                     setEmail('');
                     setPhone('');
@@ -153,6 +227,57 @@ export function BriefingModal({ isOpen, defaultCountry, onClose }: BriefingModal
                 </button>
               </div>
             </div>
+          ) : mode === 'unsubscribe' ? (
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
+              <p className="text-base leading-relaxed text-[#3B3022]">
+                Enter your subscribed email address below to stop receiving 360 Business article
+                notifications.
+              </p>
+
+              <div>
+                <label
+                  htmlFor="briefing-unsubscribe-email"
+                  className="block font-silk text-sm font-semibold text-[#19130D] mb-1"
+                >
+                  Subscribed Email Address *
+                </label>
+                <input
+                  id="briefing-unsubscribe-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (errorMessage) setErrorMessage(null);
+                  }}
+                  placeholder="name@organization.com"
+                  className="w-full px-3.5 py-2 bg-[#F6E5AE]/60 border border-[#CEB36B] rounded-none text-[#19130D] placeholder:text-[#7A664C] focus:border-[#19130D] focus:outline-none"
+                />
+              </div>
+
+              {errorMessage && (
+                <p role="alert" className="text-sm text-[#B81616] font-medium">
+                  {errorMessage}
+                </p>
+              )}
+
+              <div className="pt-2 flex items-center justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-4 py-2.5 font-silk text-base font-semibold text-[#19130D] border border-[#CEB36B] rounded-none hover:border-[#19130D] transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="px-5 py-2.5 font-silk text-base font-semibold text-white bg-[#19130D] border border-[#19130D] rounded-none hover:bg-[#E52222] hover:border-[#B81616] disabled:opacity-60 transition-colors cursor-pointer"
+                >
+                  {isSubmitting ? 'Unsubscribing...' : 'Unsubscribe'}
+                </button>
+              </div>
+            </form>
           ) : (
             <form onSubmit={handleSubmit} noValidate className="space-y-4">
               <p className="text-base leading-relaxed text-[#3B3022]">
@@ -268,7 +393,7 @@ export function BriefingModal({ isOpen, defaultCountry, onClose }: BriefingModal
                 />
                 <span>
                   I consent to 360 Business storing my details to send article updates and editorial
-                  communications. You can unsubscribe with one click at any time.
+                  communications. You can unsubscribe anytime on worldbusiness360.com.
                 </span>
               </label>
 

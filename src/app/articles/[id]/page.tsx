@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
   }
 
   const { article } = result;
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/+$/, '');
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://worldbusiness360.com').replace(/\/+$/, '');
   const canonicalUrl = `${siteUrl}/articles/${article.id}`;
 
   return {
@@ -67,7 +67,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const { article, relatedArticles } = result;
   const country = getCountryByCode(article.country);
   const countryName = country ? country.name : article.country;
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/+$/, '');
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://worldbusiness360.com').replace(/\/+$/, '');
 
   const articleJsonLd = {
     '@context': 'https://schema.org',

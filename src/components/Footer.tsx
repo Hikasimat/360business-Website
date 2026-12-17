@@ -8,6 +8,7 @@ interface FooterProps {
   onSelectCountry: (country: CountryCode | null) => void;
   onSelectCategory: (category: NewsCategory | null) => void;
   onOpenCookieSettings: () => void;
+  onOpenUnsubscribe: () => void;
   cookieSummary: string;
 }
 
@@ -15,6 +16,7 @@ export function Footer({
   onSelectCountry,
   onSelectCategory,
   onOpenCookieSettings,
+  onOpenUnsubscribe,
   cookieSummary,
 }: FooterProps) {
   return (
@@ -151,14 +153,24 @@ export function Footer({
 
           <div className="space-y-2 pt-2 border-t border-[#F6E5AE]/25">
             <p className="text-xs text-[#F6E5AE]/85">Privacy Status: {cookieSummary}</p>
-            <button
-              type="button"
-              onClick={onOpenCookieSettings}
-              data-testid="footer-cookie-settings"
-              className="font-silk text-base font-semibold text-[#FCF4DA] underline decoration-[#F6E5AE]/60 underline-offset-4 hover:text-[#0A0A0A] hover:bg-[#F6E5AE] px-1 -mx-1 transition-colors cursor-pointer"
-            >
-              Cookie Settings
-            </button>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <button
+                type="button"
+                onClick={onOpenCookieSettings}
+                data-testid="footer-cookie-settings"
+                className="font-silk text-base font-semibold text-[#FCF4DA] underline decoration-[#F6E5AE]/60 underline-offset-4 hover:text-[#0A0A0A] hover:bg-[#F6E5AE] px-1 -mx-1 transition-colors cursor-pointer"
+              >
+                Cookie Settings
+              </button>
+              <button
+                type="button"
+                onClick={onOpenUnsubscribe}
+                data-testid="footer-unsubscribe"
+                className="font-silk text-base font-semibold text-[#FCF4DA] underline decoration-[#F6E5AE]/60 underline-offset-4 hover:text-[#0A0A0A] hover:bg-[#F6E5AE] px-1 -mx-1 transition-colors cursor-pointer"
+              >
+                Unsubscribe
+              </button>
+            </div>
           </div>
         </div>
       </div>
