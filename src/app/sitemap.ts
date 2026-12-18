@@ -4,27 +4,35 @@ import { fetchSitemapArticles } from '@/lib/websiteApi';
 export const revalidate = 300;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://worldbusiness360.com').replace(/\/+$/, '');
+  const configured = (process.env.NEXT_PUBLIC_SITE_URL || '').trim().replace(/\/+$/, '');
+  const siteUrl =
+    configured && !configured.includes('localhost') && !configured.includes('127.0.0.1')
+      ? configured
+      : 'https://worldbusiness360.com';
   const articles = await fetchSitemapArticles();
 
+  const seen = new Set<string>();
   const entries: MetadataRoute.Sitemap = [
     {
       url: `${siteUrl}/`,
       lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 1.0,
     },
   ];
+  seen.add(`${siteUrl}/`);
 
   for (const item of articles) {
+    const targetUrl =
+      'canonicalUrl' in item && typeof item.canonicalUrl === 'string' && item.canonicalUrl.trim()
+        ? item.canonicalUrl.trim()
+        : `${siteUrl}/articles/${item.slug}`;
+    if (seen.has(targetUrl)) continue;
+    seen.add(targetUrl);
     const parsedDate = item.updatedAt ? new Date(item.updatedAt) : null;
     const lastModified =
       parsedDate && !Number.isNaN(parsedDate.getTime()) ? parsedDate : new Date();
     entries.push({
-      url: `${siteUrl}/articles/${item.slug}`,
+      url: targetUrl,
       lastModified,
-      changeFrequency: 'weekly',
-      priority: item.editionType === 'weekly' ? 0.85 : 0.8,
     });
   }
 

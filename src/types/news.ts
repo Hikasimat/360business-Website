@@ -9,6 +9,22 @@ export interface CountryOption {
   region: string;
 }
 
+export interface ArticleSeoMeta {
+  metaTitle?: string;
+  metaDescription?: string;
+  canonicalUrl?: string;
+  robotsIndex?: boolean;
+  robotsFollow?: boolean;
+  ogTitle?: string;
+  ogDescription?: string;
+  ogImageUrl?: string;
+  twitterCard?: string;
+  imageAltText?: string;
+  schemaType?: string;
+  primaryQuery?: string;
+  jsonLd?: Record<string, unknown>;
+}
+
 export interface NewsArticle {
   id: string;
   title: string;
@@ -29,6 +45,7 @@ export interface NewsArticle {
   issueNumber?: string;
   pullQuote: string;
   body: string[];
+  seo?: ArticleSeoMeta;
 }
 
 export interface NewsFilterState {

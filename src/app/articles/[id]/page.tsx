@@ -30,29 +30,37 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
 
   const { article } = result;
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://worldbusiness360.com').replace(/\/+$/, '');
-  const canonicalUrl = `${siteUrl}/articles/${article.id}`;
+  const canonicalUrl = article.seo?.canonicalUrl || `${siteUrl}/articles/${article.id}`;
+  const seoTitle = article.seo?.metaTitle || article.title;
+  const seoDescription = article.seo?.metaDescription || article.excerpt;
+  const ogImage = article.seo?.ogImageUrl || article.imageUrl;
+  const imgAlt = article.seo?.imageAltText || article.imageCaption || article.title;
 
   return {
-    title: article.title,
-    description: article.excerpt,
+    title: seoTitle,
+    description: seoDescription,
     alternates: {
       canonical: canonicalUrl,
     },
+    robots: {
+      index: article.seo?.robotsIndex ?? true,
+      follow: article.seo?.robotsFollow ?? true,
+    },
     openGraph: {
-      title: article.title,
-      description: article.excerpt,
+      title: article.seo?.ogTitle || seoTitle,
+      description: article.seo?.ogDescription || seoDescription,
       url: canonicalUrl,
       type: 'article',
       publishedTime: article.publishedAt,
       authors: [article.author],
       section: article.category,
-      images: article.imageUrl ? [{ url: article.imageUrl, alt: article.title }] : undefined,
+      images: ogImage ? [{ url: ogImage, alt: imgAlt }] : undefined,
     },
     twitter: {
       card: 'summary_large_image',
-      title: article.title,
-      description: article.excerpt,
-      images: article.imageUrl ? [article.imageUrl] : undefined,
+      title: article.seo?.ogTitle || seoTitle,
+      description: article.seo?.ogDescription || seoDescription,
+      images: ogImage ? [ogImage] : undefined,
     },
   };
 }
@@ -70,11 +78,11 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const countryName = country ? country.name : article.country;
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://worldbusiness360.com').replace(/\/+$/, '');
 
-  const articleJsonLd = {
+  const articleJsonLd = article.seo?.jsonLd || {
     '@context': 'https://schema.org',
-    '@type': 'NewsArticle',
-    headline: article.title,
-    description: article.excerpt,
+    '@type': article.seo?.schemaType || 'NewsArticle',
+    headline: article.seo?.metaTitle || article.title,
+    description: article.seo?.metaDescription || article.excerpt,
     image: article.imageUrl ? [article.imageUrl] : undefined,
     datePublished: article.publishedAt,
     author: {
@@ -89,7 +97,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     },
     mainEntityOfPage: {
       '@type': 'WebPage',
-      '@id': `${siteUrl}/articles/${article.id}`,
+      '@id': article.seo?.canonicalUrl || `${siteUrl}/articles/${article.id}`,
     },
     articleSection: article.category,
   };
