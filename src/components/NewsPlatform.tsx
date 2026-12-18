@@ -25,6 +25,7 @@ import { BriefingModal } from './BriefingModal';
 import { CookieConsent } from './CookieConsent';
 import { Footer } from './Footer';
 import { LandingSplash } from './LandingSplash';
+import { UaeMapBanner } from './UaeMapBanner';
 
 const SAVED_ARTICLES_KEY = 'plus_chronicle_saved_ids_v1';
 
@@ -320,6 +321,8 @@ export function NewsPlatform({
               )}
             </div>
           </div>
+
+          {selectedCountry === 'UAE' && <UaeMapBanner />}
         </section>
 
         {/* Empty State */}

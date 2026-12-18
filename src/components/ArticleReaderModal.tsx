@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Bookmark, Check, Link2, X } from 'lucide-react';
 import type { NewsArticle } from '../types/news';
-import { getCountryByCode } from '../utils/newsFilter';
+import { formatArticleLocation } from '../utils/newsFilter';
 import { EditorialImage } from './EditorialImage';
 
 interface ArticleReaderModalProps {
@@ -50,8 +50,7 @@ export function ArticleReaderModal({
 
   if (!article) return null;
 
-  const country = getCountryByCode(article.country);
-  const countryName = country ? country.name : article.country;
+  const locationLabel = formatArticleLocation(article);
 
   const handleCopyLink = async () => {
     try {
@@ -79,7 +78,7 @@ export function ArticleReaderModal({
         {/* Top Crimson Editorial Bar */}
         <div className="bg-[#E52222] px-6 sm:px-8 py-3.5 flex items-center justify-between gap-4 border-b border-[#B81616]">
           <div className="flex items-center gap-2 text-sm text-white">
-            <span className="font-silk font-semibold tracking-wide">{countryName}</span>
+            <span className="font-silk font-semibold tracking-wide">{locationLabel}</span>
             <span aria-hidden="true">/</span>
             <span className="font-silk italic">{article.category}</span>
           </div>
@@ -118,7 +117,7 @@ export function ArticleReaderModal({
         <div className="px-6 sm:px-10 lg:px-14 py-8 sm:py-10">
           <div className="max-w-2xl mx-auto">
             <div className="flex flex-wrap items-center gap-x-2 text-xs tracking-wide text-[#6D5B45] mb-3">
-              <span className="font-semibold text-[#B81616]">{countryName}</span>
+              <span className="font-semibold text-[#B81616]">{locationLabel}</span>
               <span aria-hidden="true">·</span>
               <span>{article.category}</span>
               <span aria-hidden="true">·</span>
@@ -190,7 +189,7 @@ export function ArticleReaderModal({
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 {relatedArticles.map((related) => {
-                  const relCountry = getCountryByCode(related.country)?.name ?? related.country;
+                  const relLocation = formatArticleLocation(related);
                   return (
                     <button
                       key={related.id}
@@ -199,7 +198,7 @@ export function ArticleReaderModal({
                       className="text-left p-4 bg-[#F6E5AE] border border-[#CEB36B] rounded-none hover:border-[#19130D] transition-colors cursor-pointer"
                     >
                       <div className="text-xs text-[#6D5B45] mb-1.5">
-                        <span className="font-semibold text-[#B81616]">{relCountry}</span> ·{' '}
+                        <span className="font-semibold text-[#B81616]">{relLocation}</span> ·{' '}
                         {related.category}
                       </div>
                       <p className="font-silk text-lg font-semibold leading-snug text-[#19130D]">

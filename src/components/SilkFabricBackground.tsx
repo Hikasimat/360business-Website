@@ -3,7 +3,9 @@
 import { useEffect, useRef } from 'react';
 
 interface SilkFabricBackgroundProps {
-  variant?: 'landing' | 'ambient';
+  foldDepth?: number;
+  weaveStrength?: number;
+  windSpeed?: number;
   className?: string;
 }
 
@@ -16,122 +18,184 @@ void main() {
 }
 `;
 
-/**
- * Soft, refined "100% pure cotton" wind-rippling fabric shader.
- * Uses smooth, low-frequency flowing waves, matte powdery diffuse shading
- * (no harsh plastic gloss), subtle fine cotton weave, and gentle breeze motion
- * in a warm creamy turmeric-gold milk palette.
- */
 const FRAGMENT_SHADER = `
 precision highp float;
 
 varying vec2 v_uv;
-uniform float u_time;
 uniform vec2 u_resolution;
-uniform vec2 u_pointer;
-uniform float u_pointerStrength;
-uniform float u_intensity;
+uniform float u_time;
+uniform vec2 u_mouse;
+uniform float u_foldDepth;
+uniform float u_weaveStrength;
 
-// 2D hash returning smooth gradient vector
-vec2 hash22(vec2 p) {
-  p = vec2(
-    dot(p, vec2(127.1, 311.7)),
-    dot(p, vec2(269.5, 183.3))
-  );
-  return -1.0 + 2.0 * fract(sin(p) * 43758.5453123);
+// Hash & smooth value noise for organic cotton slub and wind turbulence
+float hash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
 }
 
-// Quintic-interpolated 2D Perlin gradient noise (silky smooth C2 continuity)
-float gradNoise(vec2 p) {
+float noise(vec2 p) {
   vec2 i = floor(p);
   vec2 f = fract(p);
-  vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
-
-  float a = dot(hash22(i + vec2(0.0, 0.0)), f - vec2(0.0, 0.0));
-  float b = dot(hash22(i + vec2(1.0, 0.0)), f - vec2(1.0, 0.0));
-  float c = dot(hash22(i + vec2(0.0, 1.0)), f - vec2(0.0, 1.0));
-  float d = dot(hash22(i + vec2(1.0, 1.0)), f - vec2(1.0, 1.0));
-
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  float a = hash(i);
+  float b = hash(i + vec2(1.0, 0.0));
+  float c = hash(i + vec2(0.0, 1.0));
+  float d = hash(i + vec2(1.0, 1.0));
   return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
 }
 
-const mat2 ROT = mat2(0.80, -0.60, 0.60, 0.80);
+float fbm(vec2 p) {
+  float v = 0.0;
+  float amp = 0.5;
+  mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
+  for (int i = 0; i < 4; i++) {
+    v += amp * noise(p);
+    p = rot * p * 2.03;
+    amp *= 0.5;
+  }
+  return v;
+}
 
-// Smooth, unhurried cotton cloth height field gently rippling in a breeze
-float cottonClothHeight(vec2 p, float t) {
-  // Natural, gentle breeze traveling smoothly across the fabric
-  float breeze = t * 0.68;
-  float gust = 0.88 + 0.12 * sin(t * 0.45) + 0.06 * sin(t * 0.88 + 1.1);
+// Macroscopic 100% Cotton Cloth Heightfield in Gentle Wind
+float clothHeight(vec2 p, float t, vec2 mouseP) {
+  // Organic domain warp so folds curve naturally like draped 100% cotton
+  vec2 warp = vec2(
+    fbm(p * 1.10 + vec2(t * 0.13, -t * 0.07)),
+    fbm(p * 1.10 + vec2(-t * 0.09, t * 0.11) + 4.2)
+  ) - 0.5;
 
-  // Soft organic drape warp so the wind waves curve naturally like loose pure cotton
-  vec2 drape = vec2(
-    sin(p.y * 2.35 - breeze * 0.55 + p.x * 0.75) * 0.18 +
-    gradNoise(p * 1.85 + vec2(-breeze * 0.18, breeze * 0.09)) * 0.22,
-    cos(p.x * 2.10 - breeze * 0.45 - p.y * 0.60) * 0.16 +
-    gradNoise((ROT * p) * 2.05 + vec2(breeze * 0.14, -breeze * 0.11)) * 0.20
+  vec2 q = p + warp * 0.46;
+
+  // Primary broad diagonal wind billow with sculpted, unmistakable cotton ridges
+  float phase1 = q.x * 3.35 + q.y * 1.85 - t * 0.82;
+  float w1 = sin(phase1) + 0.30 * sin(2.0 * phase1 - 0.35);
+
+  // Secondary cross-breeze fold (creates clear intersecting drapery creases)
+  float phase2 = q.x * 5.8 - q.y * 3.4 - t * 1.08 + 1.4;
+  float w2 = (sin(phase2) + 0.20 * sin(2.0 * phase2)) * 0.48;
+
+  // Tertiary fine tension creases along the wind-blown drape
+  float w3 = sin(q.x * 10.4 + q.y * 6.2 - t * 1.45) * 0.19;
+
+  // Soft rolling coastal wind gust traveling across the fabric
+  float gust = (fbm(q * 2.1 - vec2(t * 0.32, t * 0.10)) - 0.5) * 0.62;
+
+  // Subtle interactive pointer wind ripple
+  float distMouse = length(p - mouseP);
+  float mouseRipple = sin(distMouse * 10.5 - t * 3.0) * exp(-distMouse * 2.6) * 0.26;
+
+  return (w1 * 0.58 + w2 + w3 + gust + mouseRipple) * u_foldDepth;
+}
+
+// Crisp 100% Cotton Plain-Weave Micro-Texture (Warp, Weft & Organic Slub)
+vec2 cottonWeave(vec2 uv) {
+  vec2 threadUV = uv * vec2(215.0, 215.0);
+
+  float warpSlub = noise(vec2(threadUV.x * 0.24, threadUV.y * 0.018));
+  float weftSlub = noise(vec2(threadUV.x * 0.018, threadUV.y * 0.24));
+
+  vec2 cell = floor(threadUV);
+  vec2 f = fract(threadUV);
+  float checker = mod(cell.x + cell.y, 2.0);
+
+  float warpThread = pow(sin(f.x * 3.14159265), 0.72);
+  float weftThread = pow(sin(f.y * 3.14159265), 0.72);
+
+  float overUnder = mix(
+    max(warpThread * (0.80 + 0.32 * warpSlub), weftThread * 0.38),
+    max(weftThread * (0.80 + 0.32 * weftSlub), warpThread * 0.38),
+    checker
   );
-  vec2 q = p + drape;
 
-  // Graceful medium-density cotton wind waves rolling across the fabric
-  float wave1 = sin(q.x * 4.35 + q.y * 2.05 - breeze * 1.15) * 0.48;
-  // Secondary flowing wind ripple for natural cloth motion
-  float wave2 = sin(q.x * 6.75 - q.y * 2.55 - breeze * 1.55 + 0.9) * 0.28;
-  // Cross-breeze soft cotton billow
-  float wave3 = sin(q.x * 2.85 + q.y * 3.40 - breeze * 0.78 + 2.1) * 0.24;
+  float microGrain = (noise(uv * 520.0) - 0.5) * 0.16;
+  float fiberFuzz = hash(floor(uv * 920.0)) * 0.10;
 
-  // Soft interactive breeze ripple on pointer / touch
-  vec2 dp = v_uv - u_pointer;
-  dp.x *= u_resolution.x / max(u_resolution.y, 1.0);
-  float dist = length(dp);
-  float touchRipple = sin(dist * 12.0 - t * 3.6) * exp(-dist * 3.4) * u_pointerStrength * 0.24;
-
-  return (wave1 + wave2 + wave3) * gust + touchRipple;
+  return vec2(overUnder + microGrain - fiberFuzz, (warpSlub + weftSlub) * 0.5);
 }
 
 void main() {
-  vec2 aspect = vec2(u_resolution.x / max(u_resolution.y, 1.0), 1.0);
-  vec2 p = v_uv * aspect;
+  vec2 aspect = vec2(
+    u_resolution.x / min(u_resolution.x, u_resolution.y),
+    u_resolution.y / min(u_resolution.x, u_resolution.y)
+  );
+  vec2 p = (v_uv - 0.5) * aspect;
+  vec2 mouseP = (u_mouse - 0.5) * aspect;
 
-  // Smooth normal sampling for clean, billowy 100% pure-cotton curves
-  float eps = 0.012;
-  float hC = cottonClothHeight(p, u_time);
-  float hX = cottonClothHeight(p + vec2(eps, 0.0), u_time);
-  float hY = cottonClothHeight(p + vec2(0.0, eps), u_time);
+  float t = u_time;
 
-  float relief = mix(0.45, 0.82, u_intensity);
-  vec3 normal = normalize(vec3(
-    (hC - hX) / eps * relief,
-    (hC - hY) / eps * relief,
+  // Compute height and analytical finite-difference normal of cloth folds
+  float eps = 0.007;
+  float hC = clothHeight(p, t, mouseP);
+  float hR = clothHeight(p + vec2(eps, 0.0), t, mouseP);
+  float hU = clothHeight(p + vec2(0.0, eps), t, mouseP);
+
+  float dHx = (hR - hC) / eps;
+  float dHy = (hU - hC) / eps;
+
+  // Strong macroscopic fold normal so drapery creases catch raking light clearly
+  vec3 N_macro = normalize(vec3(-dHx * 0.56, -dHy * 0.56, 1.0));
+
+  // Displace fabric UV coordinates using fold slope so cotton threads bend over folds
+  vec2 warpedUV = p + N_macro.xy * 0.085;
+
+  // Evaluate 100% cotton weave micro-relief & micro-normal
+  float wEps = 0.0014;
+  vec2 wC = cottonWeave(warpedUV);
+  vec2 wR = cottonWeave(warpedUV + vec2(wEps, 0.0));
+  vec2 wU = cottonWeave(warpedUV + vec2(0.0, wEps));
+
+  vec3 N_weave = normalize(vec3(
+    (wC.x - wR.x) * 3.4 * u_weaveStrength,
+    (wC.x - wU.x) * 3.4 * u_weaveStrength,
     1.0
   ));
 
-  // Soft raking daylight (matte pure cotton — clear smooth billows, zero plastic glare)
-  vec2 lightDir = normalize(vec2(-0.74, 0.67));
-  float slopeShade = dot(normal.xy, lightDir);
+  // Combine macroscopic fold normal with microscopic woven thread normal
+  vec3 N = normalize(vec3(
+    N_macro.xy + N_weave.xy * 0.42,
+    N_macro.z
+  ));
 
-  // Subtle matte cotton grazing softness (no sharp specular shine)
-  float cottonSoftRim = pow(1.0 - clamp(normal.z, 0.0, 1.0), 1.8) * 0.14;
+  // Low-angle raking coastal sunlight reveals deep folds & crisp woven cotton relief
+  vec3 L1 = normalize(vec3(-0.78, 0.46, 0.42));
+  vec3 L2 = normalize(vec3(0.58, -0.34, 0.74));
+  vec3 V  = vec3(0.0, 0.0, 1.0);
 
-  // Centered, well-balanced tonal range so every gentle cotton wave is clearly visible
-  float tone = clamp(0.50 + slopeShade * 0.56 + hC * 0.22 + cottonSoftRim, 0.0, 1.0);
+  float NdotL2 = max(dot(N, L2), 0.0);
+  float NdotV  = max(dot(N, V), 0.001);
 
-  // Refined warm turmeric-gold milk cotton palette (matte, airy, zero harsh dark blotches)
-  vec3 softGoldShadow = vec3(0.845, 0.695, 0.345); // #D7B158 gentle warm golden-cotton shadow
-  vec3 turmericMilk   = vec3(0.945, 0.845, 0.545); // #F1D78B creamy turmeric-milk midtone
-  vec3 warmCream      = vec3(0.985, 0.945, 0.805); // #FBF1CD sunlit soft cream cotton
-  vec3 pureCottonLift = vec3(0.998, 0.988, 0.942); // #FFFDF0 powdery daylight highlight
+  float diff1 = pow(clamp((dot(N, L1) + 0.14) / 1.14, 0.0, 1.0), 1.28);
+  float diff2 = NdotL2 * 0.28;
 
-  vec3 color = mix(softGoldShadow, turmericMilk, smoothstep(0.08, 0.48, tone));
-  color = mix(color, warmCream, smoothstep(0.42, 0.80, tone));
-  color = mix(color, pureCottonLift, smoothstep(0.72, 1.0, tone) * 0.65);
+  // Deep Fold Valley Ambient Occlusion
+  float valleyAO = smoothstep(-1.45, 1.05, hC);
+  valleyAO = mix(0.42, 1.05, valleyAO);
 
-  // Very fine, subtle woven pure-cotton texture
-  vec2 weaveCoord = v_uv * u_resolution * 0.5;
-  float warpThread = sin(weaveCoord.x * 1.9) * 0.5 + 0.5;
-  float weftThread = sin(weaveCoord.y * 1.9) * 0.5 + 0.5;
-  float cottonWeave = (warpThread * 0.5 + weftThread * 0.5 - 0.5) * 0.012;
-  color += vec3(cottonWeave);
+  // Soft grazing cotton peach-fuzz rim scatter along fold crests
+  float sheen = pow(1.0 - NdotV, 2.8) * 0.16 * (0.35 + 0.65 * diff1);
 
+  // Warm backlit sunlit translucency on elevated wind-blown ridges
+  float translucency = smoothstep(0.30, 1.35, hC) * 0.13;
+
+  // 100% Warm Natural Unbleached / Sunlit Gold-Sand Cotton Palette
+  vec3 deepFoldColor  = vec3(0.58, 0.43, 0.20);
+  vec3 midCottonColor = vec3(0.87, 0.75, 0.49);
+  vec3 sunlitCotton   = vec3(0.99, 0.96, 0.87);
+
+  float threadTone = mix(0.90, 1.06, wC.x) * mix(0.94, 1.05, wC.y);
+  vec3 albedo = mix(midCottonColor, sunlitCotton, smoothstep(0.12, 0.88, diff1));
+  albedo *= mix(1.0, threadTone, clamp(u_weaveStrength, 0.0, 1.3));
+
+  vec3 color = mix(deepFoldColor, albedo, valleyAO);
+  color *= (0.50 + 0.62 * diff1 + diff2);
+  color += vec3(1.0, 0.96, 0.86) * (sheen + translucency);
+
+  float threadCrevice = mix(1.0, 0.86 + 0.14 * wC.x, clamp(u_weaveStrength, 0.0, 1.3));
+  color *= threadCrevice;
+
+  color = clamp(color, 0.0, 1.0);
   gl_FragColor = vec4(color, 1.0);
 }
 `;
@@ -149,7 +213,9 @@ function compileShader(gl: WebGLRenderingContext, type: number, source: string):
 }
 
 export function SilkFabricBackground({
-  variant = 'landing',
+  foldDepth = 2.2,
+  weaveStrength = 0.2,
+  windSpeed = 2.0,
   className = '',
 }: SilkFabricBackgroundProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -159,31 +225,28 @@ export function SilkFabricBackground({
     if (!canvas) return;
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isLanding = variant === 'landing';
 
     const gl = canvas.getContext('webgl', {
       alpha: false,
       antialias: true,
-      depth: false,
-      stencil: false,
-      powerPreference: 'low-power',
+      powerPreference: 'high-performance',
     });
 
     if (!gl) {
       canvas.style.background =
-        'linear-gradient(155deg, #FAF0CA 0%, #F4D884 48%, #E6BD54 100%)';
+        'linear-gradient(125deg, #f3e4bf 0%, #d4b26f 35%, #f7ebd0 65%, #c9a259 100%)';
       return;
     }
 
-    const vert = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
-    const frag = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
-    if (!vert || !frag) return;
+    const vs = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
+    const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
+    if (!vs || !fs) return;
 
     const program = gl.createProgram();
     if (!program) return;
 
-    gl.attachShader(program, vert);
-    gl.attachShader(program, frag);
+    gl.attachShader(program, vs);
+    gl.attachShader(program, fs);
     gl.linkProgram(program);
 
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
@@ -205,67 +268,52 @@ export function SilkFabricBackground({
     gl.enableVertexAttribArray(posLoc);
     gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 
-    const timeLoc = gl.getUniformLocation(program, 'u_time');
     const resLoc = gl.getUniformLocation(program, 'u_resolution');
-    const pointerLoc = gl.getUniformLocation(program, 'u_pointer');
-    const pointerStrengthLoc = gl.getUniformLocation(program, 'u_pointerStrength');
-    const intensityLoc = gl.getUniformLocation(program, 'u_intensity');
+    const timeLoc = gl.getUniformLocation(program, 'u_time');
+    const mouseLoc = gl.getUniformLocation(program, 'u_mouse');
+    const foldLoc = gl.getUniformLocation(program, 'u_foldDepth');
+    const weaveLoc = gl.getUniformLocation(program, 'u_weaveStrength');
 
-    let pointerX = 0.5;
-    let pointerY = 0.5;
-    let pointerStrength = 0;
-
-    const triggerBreeze = (clientX: number, clientY: number, amount: number) => {
-      pointerX = clientX / Math.max(window.innerWidth, 1);
-      pointerY = 1.0 - clientY / Math.max(window.innerHeight, 1);
-      pointerStrength = Math.min(1.0, pointerStrength + amount);
-    };
+    const targetMouse = { x: 0.5, y: 0.5 };
+    const currentMouse = { x: 0.5, y: 0.5 };
 
     const handlePointerMove = (e: PointerEvent) => {
-      triggerBreeze(e.clientX, e.clientY, isLanding ? 0.22 : 0.12);
-    };
-
-    const handleTouchStart = (e: TouchEvent) => {
-      const touch = e.touches[0];
-      if (touch) {
-        triggerBreeze(touch.clientX, touch.clientY, isLanding ? 0.5 : 0.25);
-      }
+      targetMouse.x = e.clientX / Math.max(window.innerWidth, 1);
+      targetMouse.y = 1.0 - e.clientY / Math.max(window.innerHeight, 1);
     };
 
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
-    window.addEventListener('touchstart', handleTouchStart, { passive: true });
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      const width = Math.max(1, Math.floor(window.innerWidth * dpr));
-      const height = Math.max(1, Math.floor(window.innerHeight * dpr));
-      canvas.width = width;
-      canvas.height = height;
-      gl.viewport(0, 0, width, height);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
+      canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
+      gl.viewport(0, 0, canvas.width, canvas.height);
     };
 
     resize();
     window.addEventListener('resize', resize, { passive: true });
 
+    let simTime = 0;
+    let lastTs = performance.now();
     let rafId = 0;
-    let lastNow = performance.now();
-    let simTime = 4.0;
 
     const render = (now: number) => {
-      const dt = Math.min((now - lastNow) * 0.001, 0.05);
-      lastNow = now;
+      const dt = Math.min((now - lastTs) / 1000, 0.05);
+      lastTs = now;
 
       if (!prefersReducedMotion) {
-        simTime += dt * (isLanding ? 0.65 : 0.42);
+        simTime += dt * windSpeed;
       }
 
-      pointerStrength *= 0.955;
+      currentMouse.x += (targetMouse.x - currentMouse.x) * 0.045;
+      currentMouse.y += (targetMouse.y - currentMouse.y) * 0.045;
 
-      gl.uniform1f(timeLoc, simTime);
       gl.uniform2f(resLoc, canvas.width, canvas.height);
-      gl.uniform2f(pointerLoc, pointerX, pointerY);
-      gl.uniform1f(pointerStrengthLoc, pointerStrength);
-      gl.uniform1f(intensityLoc, isLanding ? 1.0 : 0.35);
+      gl.uniform1f(timeLoc, simTime);
+      gl.uniform2f(mouseLoc, currentMouse.x, currentMouse.y);
+      gl.uniform1f(foldLoc, foldDepth);
+      gl.uniform1f(weaveLoc, weaveStrength);
 
       gl.drawArrays(gl.TRIANGLES, 0, 6);
 
@@ -278,7 +326,7 @@ export function SilkFabricBackground({
       if (document.hidden) {
         window.cancelAnimationFrame(rafId);
       } else if (!prefersReducedMotion) {
-        lastNow = performance.now();
+        lastTs = performance.now();
         rafId = window.requestAnimationFrame(render);
       }
     };
@@ -290,14 +338,13 @@ export function SilkFabricBackground({
       window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', handlePointerMove);
-      window.removeEventListener('touchstart', handleTouchStart);
       document.removeEventListener('visibilitychange', handleVisibility);
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
-      gl.deleteShader(vert);
-      gl.deleteShader(frag);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
     };
-  }, [variant]);
+  }, [foldDepth, weaveStrength, windSpeed]);
 
   return (
     <canvas

@@ -10,6 +10,8 @@ const querySchema = z.object({
     .trim()
     .refine((value) => isValidCountryCode(value), 'Unsupported country code.')
     .optional(),
+  state: z.string().trim().max(120).optional(),
+  city: z.string().trim().max(120).optional(),
   category: z.enum(['Industries', 'Technology', 'Economics']).optional(),
   q: z.string().trim().max(120).optional(),
 });
@@ -19,6 +21,8 @@ export async function GET(request: NextRequest) {
 
   const parsed = querySchema.safeParse({
     country: searchParams.get('country') ?? undefined,
+    state: searchParams.get('state') ?? undefined,
+    city: searchParams.get('city') ?? undefined,
     category: searchParams.get('category') ?? undefined,
     q: searchParams.get('q') ?? undefined,
   });
@@ -32,6 +36,8 @@ export async function GET(request: NextRequest) {
 
   const data = await fetchPublishedNews({
     country: (parsed.data.country ?? null) as CountryCode | null,
+    state: parsed.data.state ?? '',
+    city: parsed.data.city ?? '',
     category: (parsed.data.category ?? null) as NewsCategory | null,
     q: parsed.data.q ?? '',
   });

@@ -3,8 +3,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { fetchPublishedArticleBySlug, fetchSitemapArticles } from '@/lib/websiteApi';
-import { getCountryByCode } from '@/utils/newsFilter';
+import { formatArticleLocation, getCountryByCode } from '@/utils/newsFilter';
 import { EditorialImage } from '@/components/EditorialImage';
+import { BrandWordmark } from '@/components/BrandWordmark';
 import { ArticleAnalyticsBeacon } from '@/components/ArticleAnalyticsBeacon';
 
 export const revalidate = 60;
@@ -105,9 +106,10 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <Link
             href="/"
-            className="font-silk font-float-nav text-[1.85rem] leading-none font-medium tracking-wide text-white hover:text-[#0A0A0A] whitespace-nowrap"
+            aria-label="360 Business Home"
+            className="inline-flex items-center font-silk font-float-nav text-[1.85rem] leading-none font-medium tracking-wide text-white hover:text-[#0A0A0A] whitespace-nowrap"
           >
-            360 Business
+            <BrandWordmark size="header" />
           </Link>
 
           <Link
@@ -124,7 +126,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         <article className="bg-[#FCF4DA] border border-[#19130D] rounded-none px-6 sm:px-10 lg:px-14 py-8 sm:py-12">
           <div className="max-w-2xl mx-auto">
             <div className="flex flex-wrap items-center gap-x-2 text-xs tracking-wide text-[#6D5B45] mb-3">
-              <span className="font-semibold text-[#B81616]">{countryName}</span>
+              <span className="font-semibold text-[#B81616]">{formatArticleLocation(article)}</span>
               <span aria-hidden="true">·</span>
               <span>{article.category}</span>
               <span aria-hidden="true">·</span>

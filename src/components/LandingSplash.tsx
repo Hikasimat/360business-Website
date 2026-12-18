@@ -1,9 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
 import type { NewsArticle } from '@/types/news';
 import { getCountryByCode } from '@/utils/newsFilter';
+import { SeaBreezeAudioEngine } from '@/lib/seaBreezeAudio';
+import { HairStrandMasthead } from './HairStrandMasthead';
 import { SilkFabricBackground } from './SilkFabricBackground';
 
 interface LandingSplashProps {
@@ -12,7 +13,7 @@ interface LandingSplashProps {
   onSelectArticle?: (article: NewsArticle) => void;
 }
 
-const EXIT_TRANSITION_MS = 520;
+const EXIT_TRANSITION_MS = 620;
 
 export function LandingSplash({
   leadArticle,
@@ -20,13 +21,17 @@ export function LandingSplash({
   onSelectArticle,
 }: LandingSplashProps) {
   const [isExiting, setIsExiting] = useState(false);
+  const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const hasExitedRef = useRef(false);
+  const audioEngineRef = useRef<SeaBreezeAudioEngine | null>(null);
 
   const dismiss = useCallback(
     (selectedArticle?: NewsArticle) => {
       if (hasExitedRef.current) return;
       hasExitedRef.current = true;
       setIsExiting(true);
+
+      audioEngineRef.current?.stop();
 
       window.setTimeout(() => {
         if (selectedArticle && onSelectArticle) {
@@ -37,6 +42,16 @@ export function LandingSplash({
     },
     [onComplete, onSelectArticle]
   );
+
+  useEffect(() => {
+    const engine = new SeaBreezeAudioEngine(1.0); // 100% Sea Breeze volume
+    audioEngineRef.current = engine;
+
+    return () => {
+      engine.dispose();
+      audioEngineRef.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -65,9 +80,16 @@ export function LandingSplash({
     };
   }, [dismiss]);
 
+  const handleToggleAudio = async (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+    if (!audioEngineRef.current) return;
+    const playing = await audioEngineRef.current.toggle();
+    setIsAudioPlaying(playing);
+  };
+
   const leadCountry = leadArticle
     ? (getCountryByCode(leadArticle.country)?.name ?? leadArticle.country)
-    : null;
+    : 'United Arab Emirates';
 
   return (
     <section
@@ -76,69 +98,112 @@ export function LandingSplash({
       aria-label="360 Business Welcome Edition"
       data-testid="landing-splash"
       onClick={() => dismiss()}
-      className={`landing-turmeric-milk fixed inset-0 z-[60] flex flex-col justify-between overflow-hidden text-[#19130D] cursor-pointer select-none transition-all duration-500 ease-out ${
-        isExiting ? 'opacity-0 -translate-y-2 pointer-events-none' : 'opacity-100 translate-y-0'
+      className={`fixed inset-0 z-[60] flex flex-col justify-between overflow-hidden bg-[#e4c98d] text-[#171411] border-t-[3px] border-[#b51f29] cursor-pointer select-none transition-all duration-[650ms] ease-out ${
+        isExiting ? 'opacity-0 -translate-y-4 pointer-events-none' : 'opacity-100 translate-y-0'
       }`}
     >
-      {/* Natural Wind-Driven Waving Silk Fabric Backdrop */}
-      <SilkFabricBackground variant="landing" className="absolute inset-0 h-full w-full" />
+      {/* Fullscreen 100% Cotton Fabric WebGL Canvas (Fold Depth 2.20, Weave 0.20, Wind 2.00) */}
+      <SilkFabricBackground
+        foldDepth={2.2}
+        weaveStrength={0.2}
+        windSpeed={2.0}
+        className="absolute inset-0 h-full w-full z-0"
+      />
 
-      {/* Fine Crimson Top Hairline */}
-      <div className="relative z-10 w-full h-1 bg-[#E52222]" aria-hidden="true" />
+      {/* Subtle Edge Vignette Framing the Cotton Folds */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[1]"
+        style={{
+          background:
+            'radial-gradient(ellipse at 50% 48%, rgba(255, 250, 238, 0.08) 0%, rgba(255, 248, 232, 0.0) 58%, rgba(96, 72, 34, 0.16) 100%)',
+        }}
+      />
 
-      {/* Minimalist Top Masthead Bar */}
-      <div className="relative z-10 w-full max-w-[1200px] mx-auto px-6 sm:px-10 pt-6 sm:pt-8 flex items-center justify-between gap-4">
-        <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] text-[#45351F] tabular-figures">
-          International Edition · Est. Abu Dhabi
-        </p>
-
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            dismiss();
-          }}
-          data-testid="landing-skip-button"
-          className="inline-flex items-center gap-2 px-5 py-2.5 font-silk text-base sm:text-lg font-bold text-[#19130D] bg-[#FBF2D2]/80 backdrop-blur-[2px] border border-[#C89F46] rounded-none hover:border-[#19130D] hover:bg-[#19130D] hover:text-[#FCF4DA] transition-colors cursor-pointer"
-        >
-          <span>Enter Edition</span>
-          <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
-        </button>
-      </div>
-
-      {/* Centered Editorial Cover Piece */}
-      <div className="relative z-10 w-full max-w-4xl mx-auto px-6 sm:px-10 py-8 text-center flex flex-col items-center">
-        <p className="landing-reveal sea-float-subtle text-sm sm:text-base uppercase tracking-[0.26em] text-[#B81616] font-bold mb-5">
-          Industries · Technology · Economics
-        </p>
-
-        <h1
-          aria-label="360 Business"
-          className="landing-reveal font-silk headline-balance text-6xl sm:text-8xl lg:text-[7.25rem] font-bold leading-[1.04] tracking-[0.015em] text-[#19130D]"
-        >
-          {'360 Business'.split('').map((char, index) => (
-            <span
-              key={index}
-              aria-hidden="true"
-              className="sea-wave-letter"
-              style={{ animationDelay: `${index * 0.16}s` }}
-            >
-              {char === ' ' ? '\u00A0' : char}
-            </span>
-          ))}
-        </h1>
-
+      {/* Top Editorial Bar */}
+      <header className="relative z-10 flex items-center justify-between gap-4 px-5 sm:px-10 lg:px-24 pt-5 sm:pt-7 pb-2">
         <div
-          className="landing-reveal-delay-1 sea-float-subtle w-28 h-[2px] bg-[#C49A3E] my-7 sm:my-8"
+          className="font-silk text-[0.68rem] sm:text-[0.82rem] font-semibold tracking-[0.24em] uppercase text-[#171411]"
+          style={{ textShadow: '0 1px 0 rgba(255, 250, 235, 0.55)' }}
+        >
+          INTERNATIONAL EDITION · EST. ABU DHABI
+        </div>
+
+        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={handleToggleAudio}
+            aria-pressed={isAudioPlaying}
+            title="Toggle Sea Breeze Ambient Music"
+            className={`inline-flex items-center gap-2 px-3.5 sm:px-4.5 py-2 sm:py-2.5 font-silk text-sm sm:text-[0.95rem] font-semibold tracking-[0.04em] text-[#171411] backdrop-blur-md border rounded-[6px] shadow-[0_4px_14px_rgba(72,52,20,0.06)] transition-all duration-200 hover:-translate-y-px hover:bg-[#fffcf4]/92 cursor-pointer ${
+              isAudioPlaying
+                ? 'border-[#b51f29] bg-[#fffaf0]/88'
+                : 'border-[#9a7a44]/40 bg-[#fef9ed]/68 hover:border-[#80602c]/70'
+            }`}
+          >
+            <span className="inline-flex items-end gap-[2.5px] h-3 w-3.5" aria-hidden="true">
+              {[0, 0.22, 0.48, 0.7].map((delay, idx) => (
+                <span
+                  key={idx}
+                  className={`block w-[2px] rounded-[1px] transition-all duration-200 ${
+                    isAudioPlaying
+                      ? 'bg-[#b51f29] breeze-bar-active'
+                      : 'h-1 bg-[#171411]'
+                  }`}
+                  style={isAudioPlaying ? { animationDelay: `${delay}s` } : undefined}
+                />
+              ))}
+            </span>
+            <span>{isAudioPlaying ? 'Sea Breeze On' : 'Sea Breeze'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              dismiss();
+            }}
+            data-testid="landing-skip-button"
+            className="inline-flex items-center gap-2 px-3.5 sm:px-4.5 py-2 sm:py-2.5 font-silk text-sm sm:text-[0.95rem] font-semibold tracking-[0.04em] text-[#171411] bg-[#fef9ed]/68 backdrop-blur-md border border-[#9a7a44]/40 rounded-[6px] shadow-[0_4px_14px_rgba(72,52,20,0.06)] transition-all duration-200 hover:-translate-y-px hover:bg-[#fffcf4]/92 hover:border-[#80602c]/70 cursor-pointer"
+          >
+            <span>Enter Edition</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Center Hero Content */}
+      <div className="relative z-10 flex flex-col items-center justify-center text-center px-4 sm:px-8 -mt-3">
+        <div
+          className="font-silk text-[0.76rem] sm:text-[0.92rem] font-semibold tracking-[0.34em] uppercase text-[#b51f29] mb-1.5 sm:mb-2.5"
+          style={{ textShadow: '0 1px 10px rgba(255, 249, 235, 0.65)' }}
+        >
+          INDUSTRIES · TECHNOLOGY · ECONOMICS
+        </div>
+
+        {/* Procedural Organic Hair-Strand Typographic Masthead (Click to Re-comb) */}
+        <HairStrandMasthead text="360 Business" density={1.0} chaos={0.35} windSpeed={2.0} />
+
+        {/* Subtle Gold Gradient Divider */}
+        <div
           aria-hidden="true"
+          className="w-[78px] h-px mb-3.5 sm:mb-5"
+          style={{
+            background:
+              'linear-gradient(90deg, transparent, rgba(128, 95, 42, 0.85), transparent)',
+          }}
         />
 
-        <p className="landing-reveal-delay-1 sea-float-swell font-silk italic font-semibold tracking-[0.02em] text-2xl sm:text-3xl lg:text-[2.1rem] leading-snug text-[#2E2314] max-w-2xl">
+        {/* Editorial Italic Subtitle */}
+        <p
+          className="max-w-[600px] font-silk italic font-medium text-[1.14rem] sm:text-[1.56rem] leading-[1.48] text-[#171411] mb-5 sm:mb-8"
+          style={{ textShadow: '0 1px 12px rgba(255, 250, 236, 0.7)' }}
+        >
           Independent global journalism across six international bureaus, curated in partnership
           with Plus UAE.
         </p>
 
-        {/* Restrained Live Lead Dispatch Preview */}
+        {/* Lead Dispatch Preview Card */}
         {leadArticle && (
           <button
             type="button"
@@ -146,32 +211,28 @@ export function LandingSplash({
               e.stopPropagation();
               dismiss(leadArticle);
             }}
-            className="landing-reveal-delay-2 sea-float-subtle group mt-9 sm:mt-10 w-full max-w-2xl text-left bg-[#FBF2D2]/80 backdrop-blur-[3px] border border-[#C89F46] hover:border-[#19130D] rounded-none px-6 py-5 transition-colors cursor-pointer"
+            className="w-[min(90vw,520px)] bg-[#fcf6e8]/72 backdrop-blur-[10px] border border-[#9a7a44]/38 rounded-[6px] px-6 pt-4.5 pb-5 text-left shadow-[0_10px_28px_rgba(72,52,20,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#fffbf1]/88 hover:shadow-[0_14px_34px_rgba(72,52,20,0.13)] cursor-pointer"
           >
-            <div className="flex items-center justify-between gap-3 text-xs uppercase tracking-[0.18em] text-[#45351F] font-semibold mb-1.5">
-              <span>
-                <span className="text-[#B81616] font-bold">Lead Dispatch</span>
-                {leadCountry ? ` · ${leadCountry}` : ''}
-              </span>
-              <span className="inline-flex items-center gap-1 text-[#19130D] font-bold group-hover:text-[#B81616] transition-colors">
-                Read
-                <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
-              </span>
+            <div className="flex items-center justify-between gap-3 mb-2 text-[0.66rem] font-semibold tracking-[0.16em] uppercase">
+              <div className="text-[#b51f29]">
+                LEAD DISPATCH <span className="text-[#3c342a]">· {leadCountry}</span>
+              </div>
+              <div className="text-[#171411] inline-flex items-center gap-1">
+                READ <span aria-hidden="true">→</span>
+              </div>
             </div>
-            <p className="font-silk text-xl sm:text-2xl leading-snug font-bold text-[#19130D] group-hover:text-[#B81616] transition-colors line-clamp-2">
+            <div className="font-silk text-[1.25rem] font-semibold text-[#171411] line-clamp-2">
               {leadArticle.title}
-            </p>
+            </div>
           </button>
         )}
       </div>
 
-      {/* Quiet Editorial Footer */}
-      <div className="relative z-10 w-full border-t border-[#C89F46]/45">
-        <div className="max-w-[1200px] mx-auto px-6 sm:px-10 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm font-semibold tracking-[0.14em] uppercase text-[#45351F]">
-          <span>Abu Dhabi · London · New York · Frankfurt · Singapore · Tokyo</span>
-          <span>Tap, click, or scroll to enter</span>
-        </div>
-      </div>
+      {/* Bottom Bureau Footer Bar */}
+      <footer className="relative z-10 flex flex-wrap items-center justify-center sm:justify-between gap-3 px-5 sm:px-10 lg:px-24 py-4 border-t border-[#8a6a34]/25 bg-[#fcf6e8]/28 backdrop-blur-[4px] font-silk text-[0.68rem] sm:text-[0.8rem] font-semibold tracking-[0.2em] uppercase text-[#171411]">
+        <div>ABU DHABI · LONDON · NEW YORK · FRANKFURT · SINGAPORE · TOKYO</div>
+        <div className="enter-prompt-pulse">TAP, CLICK, OR SCROLL TO ENTER</div>
+      </footer>
     </section>
   );
 }

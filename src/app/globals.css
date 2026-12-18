@@ -229,6 +229,35 @@
   will-change: transform;
 }
 
+/* Sea Breeze audio toggle bars & subtle enter prompt */
+@keyframes breezeBar {
+  0%,
+  100% {
+    height: 3px;
+  }
+  50% {
+    height: 12px;
+  }
+}
+
+@keyframes subtlePulse {
+  0%,
+  100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.breeze-bar-active {
+  animation: breezeBar 1.4s ease-in-out infinite;
+}
+
+.enter-prompt-pulse {
+  animation: subtlePulse 3.2s ease-in-out infinite;
+}
+
 /* Soft, wavy movement of golden silk thrown into the air */
 @keyframes silkTossPrimary {
   0%,

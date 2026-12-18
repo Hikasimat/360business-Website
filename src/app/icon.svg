@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="crimsonBg" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#F22C2C" />
+      <stop offset="100%" stop-color="#B81616" />
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30.5" fill="url(#crimsonBg)" stroke="#F6E5AE" stroke-width="2.2" />
+  <text
+    x="32"
+    y="41.5"
+    text-anchor="middle"
+    fill="#FFFFFF"
+    font-family="Georgia, 'Times New Roman', serif"
+    font-style="italic"
+    font-weight="700"
+    font-size="29"
+    letter-spacing="-1.2"
+  >360</text>
+</svg>

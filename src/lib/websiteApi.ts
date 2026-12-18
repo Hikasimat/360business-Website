@@ -37,12 +37,16 @@ function isBackendConfigured(): boolean {
  */
 export async function fetchPublishedNews(params?: {
   country?: CountryCode | null;
+  state?: string;
+  city?: string;
   category?: NewsCategory | null;
   q?: string;
 }): Promise<PublishedNewsResponse> {
   if (isBackendConfigured()) {
     const query = new URLSearchParams();
     if (params?.country) query.set('country', params.country);
+    if (params?.state?.trim()) query.set('state', params.state.trim());
+    if (params?.city?.trim()) query.set('city', params.city.trim());
     if (params?.category) query.set('category', params.category);
     if (params?.q?.trim()) query.set('q', params.q.trim());
     const suffix = query.toString() ? `?${query.toString()}` : '';

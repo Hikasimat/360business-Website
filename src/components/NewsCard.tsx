@@ -2,7 +2,7 @@
 
 import { ArrowUpRight, Bookmark } from 'lucide-react';
 import type { NewsArticle } from '../types/news';
-import { getCountryByCode } from '../utils/newsFilter';
+import { formatArticleLocation } from '../utils/newsFilter';
 import { EditorialImage } from './EditorialImage';
 
 interface NewsCardProps {
@@ -20,8 +20,7 @@ export function NewsCard({
   onToggleSave,
   onOpenArticle,
 }: NewsCardProps) {
-  const country = getCountryByCode(article.country);
-  const countryLabel = country ? country.name : article.country;
+  const locationLabel = formatArticleLocation(article);
 
   if (variant === 'lead') {
     return (
@@ -51,7 +50,7 @@ export function NewsCard({
             className="text-left cursor-pointer focus-visible:outline-none"
           >
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-[13px] tracking-wide text-[#6D5B45] mb-4">
-              <span className="font-semibold text-[#B81616]">{countryLabel}</span>
+              <span className="font-semibold text-[#B81616]">{locationLabel}</span>
               <span aria-hidden="true">·</span>
               <span>{article.category}</span>
               <span aria-hidden="true">·</span>
@@ -138,7 +137,7 @@ export function NewsCard({
             className="text-left cursor-pointer focus-visible:outline-none"
           >
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs tracking-wide text-[#6D5B45] mb-3">
-              <span className="font-semibold text-[#B81616]">{countryLabel}</span>
+              <span className="font-semibold text-[#B81616]">{locationLabel}</span>
               <span aria-hidden="true">·</span>
               <span>{article.category}</span>
               <span aria-hidden="true">·</span>
@@ -207,7 +206,7 @@ export function NewsCard({
           className="text-left min-w-0 flex-1 cursor-pointer focus-visible:outline-none"
         >
           <div className="flex flex-wrap items-center gap-x-2 text-xs tracking-wide text-[#6D5B45] mb-1.5">
-            <span className="font-semibold text-[#B81616]">{countryLabel}</span>
+            <span className="font-semibold text-[#B81616]">{locationLabel}</span>
             <span aria-hidden="true">·</span>
             <span>{article.category}</span>
             <span aria-hidden="true">·</span>
@@ -270,7 +269,7 @@ export function NewsCard({
 
         <div className="p-5 sm:p-6 pb-4 flex flex-col flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs tracking-wide text-[#6D5B45] mb-3">
-            <span className="font-semibold text-[#B81616]">{countryLabel}</span>
+            <span className="font-semibold text-[#B81616]">{locationLabel}</span>
             <span aria-hidden="true">·</span>
             <span>{article.category}</span>
           </div>

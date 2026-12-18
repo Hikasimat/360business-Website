@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, Menu, Search, X } from 'lucide-react';
 import type { CountryCode, NewsCategory } from '../types/news';
 import { COUNTRIES, NEWS_CATEGORIES, getCountryByCode } from '../utils/newsFilter';
+import { BrandWordmark } from './BrandWordmark';
 
 interface HeaderProps {
   selectedCountry: CountryCode | null;
@@ -111,14 +112,14 @@ export function Header({
   return (
     <header className="sticky top-0 z-40 bg-[#E52222] border-b border-[#B81616]">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
-        {/* Zone 1: Single-line Brand Wordmark */}
+        {/* Zone 1: Transparent 360 Logo + Business Wordmark */}
         <button
           type="button"
           onClick={onResetAll}
-          className="font-silk font-float-nav text-[1.85rem] leading-none font-medium tracking-wide text-white hover:text-[#0A0A0A] whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center font-silk font-float-nav text-[1.85rem] leading-none font-medium tracking-wide text-white hover:text-[#0A0A0A] whitespace-nowrap shrink-0 cursor-pointer"
           aria-label="360 Business Home"
         >
-          360 Business
+          <BrandWordmark size="header" />
         </button>
 
         {/* Zone 2: Primary Navigation Categories (Country, Industries, Technology, Economics) */}

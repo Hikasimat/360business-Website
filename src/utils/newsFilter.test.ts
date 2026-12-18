@@ -10,6 +10,7 @@ import {
   countArticlesByCategory,
   filterNewsArticles,
   filterWeeklyArticles,
+  formatArticleLocation,
   getCountryByCode,
   getRelatedArticles,
   partitionEditorialTiers,
@@ -128,4 +129,44 @@ test('COUNTRIES includes all sovereign countries worldwide with unique codes', (
   assert.equal(getCountryByCode('UAE')?.name, 'United Arab Emirates');
   assert.equal(getCountryByCode('IN')?.name, 'India');
   assert.equal(getCountryByCode('BR')?.name, 'Brazil');
+});
+
+test('formatArticleLocation formats city, state, and country cleanly without duplicating equal city/state', () => {
+  assert.equal(formatArticleLocation({ country: 'UAE' }), 'United Arab Emirates');
+  assert.equal(
+    formatArticleLocation({ country: 'UAE', state: 'Dubai', city: 'Dubai' }),
+    'Dubai, United Arab Emirates'
+  );
+  assert.equal(
+    formatArticleLocation({ country: 'IN', state: 'Maharashtra', city: 'Mumbai' }),
+    'Mumbai, Maharashtra, India'
+  );
+});
+
+test('filterNewsArticles matches state and city in searchQuery', () => {
+  const sample = [
+    {
+      ...NEWS_ARTICLES[0],
+      id: 'loc-test-1',
+      country: 'IN',
+      state: 'Maharashtra',
+      city: 'Mumbai',
+    },
+  ];
+  assert.equal(
+    filterNewsArticles(sample, {
+      selectedCountry: 'IN',
+      selectedCategory: null,
+      searchQuery: 'Maharashtra',
+    }).length,
+    1
+  );
+  assert.equal(
+    filterNewsArticles(sample, {
+      selectedCountry: 'IN',
+      selectedCategory: null,
+      searchQuery: 'Mumbai',
+    }).length,
+    1
+  );
 });

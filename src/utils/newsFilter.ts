@@ -17,6 +17,22 @@ export function getCountryByCode(code: CountryCode | null): CountryOption | null
   return COUNTRIES.find((c) => c.code === code) ?? null;
 }
 
+export function formatArticleLocation(
+  article: Pick<NewsArticle, 'country' | 'state' | 'city'>
+): string {
+  const country = getCountryByCode(article.country);
+  const countryLabel = country ? country.name : article.country;
+  const parts: string[] = [];
+  const city = article.city?.trim();
+  const state = article.state?.trim();
+  if (city) parts.push(city);
+  if (state && state.toLowerCase() !== city?.toLowerCase()) {
+    parts.push(state);
+  }
+  parts.push(countryLabel);
+  return parts.join(', ');
+}
+
 /**
  * Strictly filters news articles by selected country, category, and optional search term.
  * When both selectedCountry and selectedCategory are set, only articles matching BOTH
@@ -36,7 +52,7 @@ export function filterNewsArticles(
       return false;
     }
     if (normalizedQuery.length > 0) {
-      const haystack = `${article.title} ${article.excerpt} ${article.author} ${article.category}`.toLowerCase();
+      const haystack = `${article.title} ${article.excerpt} ${article.author} ${article.category} ${article.state ?? ''} ${article.city ?? ''}`.toLowerCase();
       if (!haystack.includes(normalizedQuery)) {
         return false;
       }

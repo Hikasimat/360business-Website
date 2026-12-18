@@ -2,7 +2,7 @@
 
 import { ArrowUpRight, Bookmark } from 'lucide-react';
 import type { CountryOption, NewsArticle, NewsCategory } from '../types/news';
-import { getCountryByCode } from '../utils/newsFilter';
+import { formatArticleLocation } from '../utils/newsFilter';
 import { EditorialImage } from './EditorialImage';
 
 interface WeeklySectionProps {
@@ -36,7 +36,7 @@ export function WeeklySection({
           ? `Global ${activeCategory} Weekly Review`
           : 'Weekly Issue No. 50 · Week of December 14–20, 2026';
 
-  const coverCountry = getCountryByCode(coverArticle.country)?.name ?? coverArticle.country;
+  const coverLocation = formatArticleLocation(coverArticle);
   const coverSaved = savedIds.includes(coverArticle.id);
 
   return (
@@ -111,7 +111,7 @@ export function WeeklySection({
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs tracking-wide text-[#6D5B45] mb-3">
                 <span className="font-semibold text-[#B81616]">Weekly Cover</span>
                 <span aria-hidden="true">·</span>
-                <span className="font-medium text-[#19130D]">{coverCountry}</span>
+                <span className="font-medium text-[#19130D]">{coverLocation}</span>
                 <span aria-hidden="true">·</span>
                 <span>{coverArticle.category}</span>
                 <span aria-hidden="true">·</span>
@@ -180,7 +180,7 @@ export function WeeklySection({
         {companionArticles.length > 0 && (
           <div className="lg:col-span-5 flex flex-col justify-between gap-4">
             {companionArticles.map((article, index) => {
-              const countryLabel = getCountryByCode(article.country)?.name ?? article.country;
+              const locationLabel = formatArticleLocation(article);
               const isSaved = savedIds.includes(article.id);
               return (
                 <article
@@ -200,7 +200,7 @@ export function WeeklySection({
                         0{index + 2}
                       </span>
                       <span aria-hidden="true">·</span>
-                      <span className="font-medium text-[#19130D]">{countryLabel}</span>
+                      <span className="font-medium text-[#19130D]">{locationLabel}</span>
                       <span aria-hidden="true">·</span>
                       <span>{article.category}</span>
                     </div>

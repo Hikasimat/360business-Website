@@ -1,6 +1,14 @@
 import type { Metadata } from 'next';
-import { Cormorant_Garamond, Crimson_Pro } from 'next/font/google';
+import { Bodoni_Moda, Cormorant_Garamond, Crimson_Pro } from 'next/font/google';
 import './globals.css';
+
+const bodoniModa = Bodoni_Moda({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  style: ['normal', 'italic'],
+  variable: '--font-bodoni',
+  display: 'swap',
+});
 
 const cormorantGaramond = Cormorant_Garamond({
   subsets: ['latin'],
@@ -23,8 +31,8 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://worldbusiness360.co
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: '360 Business — Global News & Editorial Platform',
-    template: '%s | 360 Business',
+    default: 'Business — Global News & Editorial Platform',
+    template: '%s | Business',
   },
   description:
     'An elegant global news platform covering Industries, Technology, and Economics across key international markets, published in partnership with Plus UAE.',
@@ -56,12 +64,14 @@ export const metadata: Metadata = {
       'An elegant global news platform covering Industries, Technology, and Economics across key international markets, published in partnership with Plus UAE.',
     type: 'website',
     siteName: '360 Business',
+    images: [{ url: '/images/logo-360.jpg', width: 1024, height: 1024, alt: '360 Business Logo' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: '360 Business — Global News & Editorial Platform',
     description:
       'An elegant global news platform covering Industries, Technology, and Economics across key international markets, published in partnership with Plus UAE.',
+    images: ['/images/logo-360.jpg'],
   },
 };
 
@@ -75,6 +85,7 @@ export default function RootLayout({
     '@type': 'NewsMediaOrganization',
     name: '360 Business',
     url: siteUrl,
+    logo: `${siteUrl}/images/logo-360.jpg`,
     description:
       'Global business news platform covering Industries, Technology, and Economics across key international markets.',
   };
@@ -82,7 +93,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${cormorantGaramond.variable} ${crimsonPro.variable}`}
+      className={`${bodoniModa.variable} ${cormorantGaramond.variable} ${crimsonPro.variable}`}
     >
       <body>
         <script

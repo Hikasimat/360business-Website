@@ -3,6 +3,7 @@
 import { Clock, ExternalLink, Globe, Mail, MapPin, Phone } from 'lucide-react';
 import type { CountryCode, NewsCategory } from '../types/news';
 import { FEATURED_COUNTRIES, NEWS_CATEGORIES } from '../utils/newsFilter';
+import { BrandWordmark } from './BrandWordmark';
 
 interface FooterProps {
   onSelectCountry: (country: CountryCode | null) => void;
@@ -26,9 +27,9 @@ export function Footer({
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <p className="font-silk font-float-nav text-2xl sm:text-[1.95rem] font-medium leading-none text-white">
-              360 Business
+              <BrandWordmark size="footer" />
             </p>
-            <p className="silk-italic font-float-silk text-base text-white/95 mt-1">
+            <p className="silk-italic font-float-silk text-base text-white/95 mt-1.5">
               Global Industries, Technology &amp; Economics Desk — Published in partnership with
               Plus UAE
             </p>

@@ -14,6 +14,8 @@ export interface NewsArticle {
   title: string;
   excerpt: string;
   country: CountryCode;
+  state?: string;
+  city?: string;
   category: NewsCategory;
   author: string;
   authorRole: string;
