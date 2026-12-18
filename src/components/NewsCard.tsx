@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { ArrowUpRight, Bookmark } from 'lucide-react';
 import type { NewsArticle } from '../types/news';
 import { formatArticleLocation } from '../utils/newsFilter';
@@ -10,17 +11,25 @@ interface NewsCardProps {
   variant: 'lead' | 'horizontal' | 'grid' | 'dispatch';
   isSaved: boolean;
   onToggleSave: (articleId: string) => void;
-  onOpenArticle: (article: NewsArticle) => void;
+  onOpenArticle?: (article: NewsArticle) => void;
 }
+
+const markLandingSeen = () => {
+  try {
+    window.sessionStorage.setItem('wb360_landing_seen_v1', '1');
+  } catch {
+    // Ignore storage errors
+  }
+};
 
 export function NewsCard({
   article,
   variant,
   isSaved,
   onToggleSave,
-  onOpenArticle,
 }: NewsCardProps) {
   const locationLabel = formatArticleLocation(article);
+  const articleHref = `/articles/${article.id}`;
 
   if (variant === 'lead') {
     return (
@@ -30,24 +39,24 @@ export function NewsCard({
         data-category={article.category}
         className="group bg-[#FCF4DA] border border-[#CEB36B] rounded-none transition-colors duration-150 hover:border-[#19130D] grid grid-cols-1 lg:grid-cols-12 items-stretch"
       >
-        <button
-          type="button"
-          onClick={() => onOpenArticle(article)}
+        <Link
+          href={articleHref}
+          onClick={markLandingSeen}
           aria-label={`Read lead report: ${article.title}`}
-          className="lg:col-span-7 border-b lg:border-b-0 lg:border-r border-[#CEB36B] text-left cursor-pointer focus-visible:outline-none"
+          className="lg:col-span-7 border-b lg:border-b-0 lg:border-r border-[#CEB36B] text-left cursor-pointer focus-visible:outline-none block"
         >
           <EditorialImage
             src={article.imageUrl}
             alt={article.title}
             aspectClassName="aspect-[16/10] lg:aspect-auto lg:h-full min-h-[260px]"
           />
-        </button>
+        </Link>
 
         <div className="lg:col-span-5 p-6 sm:p-8 lg:p-9 flex flex-col justify-between gap-6">
-          <button
-            type="button"
-            onClick={() => onOpenArticle(article)}
-            className="text-left cursor-pointer focus-visible:outline-none"
+          <Link
+            href={articleHref}
+            onClick={markLandingSeen}
+            className="text-left cursor-pointer focus-visible:outline-none block"
           >
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-[13px] tracking-wide text-[#6D5B45] mb-4">
               <span className="font-semibold text-[#B81616]">{locationLabel}</span>
@@ -68,7 +77,7 @@ export function NewsCard({
             <p className="mt-5 pt-4 border-t border-[#CEB36B]/70 silk-italic font-float-silk text-[1.08rem] leading-snug text-[#4D3F2E]">
               “{article.pullQuote}”
             </p>
-          </button>
+          </Link>
 
           <div className="flex items-center justify-between gap-3 pt-4 border-t border-[#CEB36B]">
             <div className="text-sm text-[#4D3F2E] min-w-0 truncate">
@@ -94,14 +103,14 @@ export function NewsCard({
                 <Bookmark size={14} fill={isSaved ? 'currentColor' : 'none'} aria-hidden="true" />
               </button>
 
-              <button
-                type="button"
-                onClick={() => onOpenArticle(article)}
+              <Link
+                href={articleHref}
+                onClick={markLandingSeen}
                 className="inline-flex items-center gap-1 font-silk text-base font-medium text-[#19130D] hover:text-[#B81616] transition-colors whitespace-nowrap cursor-pointer"
               >
                 Read Report
                 <ArrowUpRight size={16} strokeWidth={1.5} aria-hidden="true" />
-              </button>
+              </Link>
             </div>
           </div>
         </div>
@@ -117,24 +126,24 @@ export function NewsCard({
         data-category={article.category}
         className="group bg-[#FCF4DA] border border-[#CEB36B] rounded-none transition-colors duration-150 hover:border-[#19130D] grid grid-cols-1 md:grid-cols-12 items-stretch"
       >
-        <button
-          type="button"
-          onClick={() => onOpenArticle(article)}
+        <Link
+          href={articleHref}
+          onClick={markLandingSeen}
           aria-label={`Read report: ${article.title}`}
-          className="md:col-span-5 border-b md:border-b-0 md:border-r border-[#CEB36B] text-left cursor-pointer focus-visible:outline-none"
+          className="md:col-span-5 border-b md:border-b-0 md:border-r border-[#CEB36B] text-left cursor-pointer focus-visible:outline-none block"
         >
           <EditorialImage
             src={article.imageUrl}
             alt={article.title}
             aspectClassName="aspect-[16/10] md:aspect-auto md:h-full min-h-[220px]"
           />
-        </button>
+        </Link>
 
         <div className="md:col-span-7 p-6 sm:p-7 flex flex-col justify-between gap-5">
-          <button
-            type="button"
-            onClick={() => onOpenArticle(article)}
-            className="text-left cursor-pointer focus-visible:outline-none"
+          <Link
+            href={articleHref}
+            onClick={markLandingSeen}
+            className="text-left cursor-pointer focus-visible:outline-none block"
           >
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs tracking-wide text-[#6D5B45] mb-3">
               <span className="font-semibold text-[#B81616]">{locationLabel}</span>
@@ -151,7 +160,7 @@ export function NewsCard({
             <p className="mt-3 font-float-prose text-[1.02rem] leading-[1.6] text-[#3B3022] max-w-2xl">
               {article.excerpt}
             </p>
-          </button>
+          </Link>
 
           <div className="pt-4 border-t border-[#CEB36B]/80 flex items-center justify-between gap-4 text-sm text-[#4D3F2E]">
             <div className="min-w-0 truncate">
@@ -177,14 +186,14 @@ export function NewsCard({
                 <Bookmark size={14} fill={isSaved ? 'currentColor' : 'none'} aria-hidden="true" />
               </button>
 
-              <button
-                type="button"
-                onClick={() => onOpenArticle(article)}
+              <Link
+                href={articleHref}
+                onClick={markLandingSeen}
                 className="inline-flex items-center gap-1 font-silk text-base font-medium text-[#19130D] hover:text-[#B81616] transition-colors whitespace-nowrap cursor-pointer"
               >
                 Read Report
                 <ArrowUpRight size={15} strokeWidth={1.5} aria-hidden="true" />
-              </button>
+              </Link>
             </div>
           </div>
         </div>
@@ -200,10 +209,10 @@ export function NewsCard({
         data-category={article.category}
         className="group bg-[#FCF4DA] border border-[#CEB36B] rounded-none transition-colors duration-150 hover:border-[#19130D] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
       >
-        <button
-          type="button"
-          onClick={() => onOpenArticle(article)}
-          className="text-left min-w-0 flex-1 cursor-pointer focus-visible:outline-none"
+        <Link
+          href={articleHref}
+          onClick={markLandingSeen}
+          className="text-left min-w-0 flex-1 cursor-pointer focus-visible:outline-none block"
         >
           <div className="flex flex-wrap items-center gap-x-2 text-xs tracking-wide text-[#6D5B45] mb-1.5">
             <span className="font-semibold text-[#B81616]">{locationLabel}</span>
@@ -218,7 +227,7 @@ export function NewsCard({
           <p className="mt-1.5 font-float-prose text-[0.98rem] leading-relaxed text-[#4D3F2E] line-clamp-2 max-w-3xl">
             {article.excerpt}
           </p>
-        </button>
+        </Link>
 
         <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 text-xs text-[#6D5B45]">
           <div className="flex sm:flex-col sm:items-end gap-2 sm:gap-0.5">
@@ -254,9 +263,9 @@ export function NewsCard({
       data-category={article.category}
       className="group bg-[#FCF4DA] border border-[#CEB36B] rounded-none flex flex-col transition-colors duration-150 hover:border-[#19130D]"
     >
-      <button
-        type="button"
-        onClick={() => onOpenArticle(article)}
+      <Link
+        href={articleHref}
+        onClick={markLandingSeen}
         className="w-full text-left flex flex-col flex-1 cursor-pointer focus-visible:outline-none"
       >
         <div className="w-full border-b border-[#CEB36B]">
@@ -282,7 +291,7 @@ export function NewsCard({
             {article.excerpt}
           </p>
         </div>
-      </button>
+      </Link>
 
       <div className="mx-5 sm:mx-6 py-3.5 border-t border-[#CEB36B]/80 flex items-center justify-between gap-2 text-xs text-[#6D5B45]">
         <div className="min-w-0 truncate">

@@ -5,14 +5,14 @@ import './globals.css';
 const bodoniModa = Bodoni_Moda({
   subsets: ['latin'],
   weight: ['400', '500', '600'],
-  style: ['normal', 'italic'],
+  style: ['normal'],
   variable: '--font-bodoni',
   display: 'swap',
 });
 
 const cormorantGaramond = Cormorant_Garamond({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
+  weight: ['400', '500', '600'],
   style: ['normal', 'italic'],
   variable: '--font-cormorant',
   display: 'swap',
@@ -20,8 +20,8 @@ const cormorantGaramond = Cormorant_Garamond({
 
 const crimsonPro = Crimson_Pro({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600'],
-  style: ['normal', 'italic'],
+  weight: ['400', '500', '600'],
+  style: ['normal'],
   variable: '--font-crimson',
   display: 'swap',
 });

@@ -8,7 +8,7 @@ import { EditorialImage } from '@/components/EditorialImage';
 import { BrandWordmark } from '@/components/BrandWordmark';
 import { ArticleAnalyticsBeacon } from '@/components/ArticleAnalyticsBeacon';
 
-export const revalidate = 60;
+export const revalidate = 300;
 export const dynamicParams = true;
 
 interface ArticlePageProps {

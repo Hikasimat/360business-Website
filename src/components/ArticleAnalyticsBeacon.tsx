@@ -22,6 +22,11 @@ export function ArticleAnalyticsBeacon({
   const flushedRef = useRef<boolean>(false);
 
   useEffect(() => {
+    try {
+      window.sessionStorage.setItem('wb360_landing_seen_v1', '1');
+    } catch {
+      // Ignore storage errors
+    }
     startedAtRef.current = Date.now();
     maxScrollRef.current = 0;
     flushedRef.current = false;

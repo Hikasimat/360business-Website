@@ -37,7 +37,7 @@ export async function fetchExternalApi<T>(
 
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
   const url = `${baseUrl.replace(/\/+$/, '')}${normalizedPath}`;
-  const { method = 'GET', body, headers = {}, timeoutMs = 8000, revalidateSeconds } = options;
+  const { method = 'GET', body, headers = {}, timeoutMs = 4500, revalidateSeconds } = options;
 
   const requestHeaders: Record<string, string> = {
     Accept: 'application/json',

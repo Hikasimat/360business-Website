@@ -1,16 +1,19 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
+import { useRouter } from 'next/navigation';
 import { Bookmark, RotateCcw, Search, X } from 'lucide-react';
 import type { CookiePreferences, CountryCode, NewsArticle, NewsCategory } from '@/types/news';
 import {
+  NEWS_CATEGORIES,
   buildEditionHeading,
   filterNewsArticles,
   filterWeeklyArticles,
   getCountryByCode,
-  getRelatedArticles,
   partitionEditorialTiers,
 } from '@/utils/newsFilter';
+import { isValidCountryCode } from '@/data/countries';
 import {
   DEFAULT_COOKIE_PREFERENCES,
   loadCookiePreferences,
@@ -20,14 +23,23 @@ import { syncConsentToBackend, trackAnalyticsEvent } from '@/lib/visitorClient';
 import { Header } from './Header';
 import { NewsCard } from './NewsCard';
 import { WeeklySection } from './WeeklySection';
-import { ArticleReaderModal } from './ArticleReaderModal';
-import { BriefingModal } from './BriefingModal';
-import { CookieConsent } from './CookieConsent';
 import { Footer } from './Footer';
-import { LandingSplash } from './LandingSplash';
-import { UaeMapBanner } from './UaeMapBanner';
+
+const UaeMapBanner = dynamic(() => import('./UaeMapBanner').then((m) => m.UaeMapBanner), {
+  ssr: false,
+});
+const LandingSplash = dynamic(() => import('./LandingSplash').then((m) => m.LandingSplash), {
+  ssr: false,
+});
+const BriefingModal = dynamic(() => import('./BriefingModal').then((m) => m.BriefingModal), {
+  ssr: false,
+});
+const CookieConsent = dynamic(() => import('./CookieConsent').then((m) => m.CookieConsent), {
+  ssr: false,
+});
 
 const SAVED_ARTICLES_KEY = 'plus_chronicle_saved_ids_v1';
+const LANDING_SEEN_KEY = 'wb360_landing_seen_v1';
 
 interface NewsPlatformProps {
   initialArticles: NewsArticle[];
@@ -50,12 +62,12 @@ export function NewsPlatform({
   initialArticles,
   initialWeeklyArticles,
 }: NewsPlatformProps) {
+  const router = useRouter();
   const [selectedCountry, setSelectedCountry] = useState<CountryCode | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<NewsCategory | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [showSavedOnly, setShowSavedOnly] = useState(false);
 
-  const [activeArticle, setActiveArticle] = useState<NewsArticle | null>(null);
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [isBriefingOpen, setIsBriefingOpen] = useState(false);
   const [briefingMode, setBriefingMode] = useState<'subscribe' | 'unsubscribe'>('subscribe');
@@ -65,9 +77,48 @@ export function NewsPlatform({
   );
   const [hasHydratedPreferences, setHasHydratedPreferences] = useState(false);
   const [isCookieModalOpen, setIsCookieModalOpen] = useState(false);
-  const [showLanding, setShowLanding] = useState(true);
+  const [showLanding, setShowLanding] = useState(false);
+  const [hasHydratedUrl, setHasHydratedUrl] = useState(false);
 
+  // Restore filter state from URL query params & decide whether to show LandingSplash
+  // (shows on fresh first visit to `/`, never blocks refreshes or deep-linked filters/articles)
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const urlCountry = params.get('country')?.trim().toUpperCase() || '';
+    const urlCategory = params.get('category')?.trim() || '';
+    const urlQ = params.get('q') || '';
+    const urlSaved = params.get('saved') === '1';
+
+    let hasUrlFilters = false;
+    if (urlCountry && isValidCountryCode(urlCountry)) {
+      setSelectedCountry(urlCountry);
+      hasUrlFilters = true;
+    }
+    if (urlCategory && (NEWS_CATEGORIES as string[]).includes(urlCategory)) {
+      setSelectedCategory(urlCategory as NewsCategory);
+      hasUrlFilters = true;
+    }
+    if (urlQ.trim()) {
+      setSearchQuery(urlQ);
+      hasUrlFilters = true;
+    }
+    if (urlSaved) {
+      setShowSavedOnly(true);
+      hasUrlFilters = true;
+    }
+
+    let alreadySeen = false;
+    try {
+      alreadySeen = window.sessionStorage.getItem(LANDING_SEEN_KEY) === '1';
+    } catch {
+      alreadySeen = false;
+    }
+
+    if (!alreadySeen && !hasUrlFilters) {
+      setShowLanding(true);
+    }
+
+    setHasHydratedUrl(true);
     setSavedIds(loadSavedIds());
     const prefs = loadCookiePreferences();
     setCookiePreferences(prefs);
@@ -75,43 +126,40 @@ export function NewsPlatform({
     if (prefs.analytics) {
       trackAnalyticsEvent({
         event_type: 'PAGE_VIEW',
-        page_path: '/',
+        page_path: window.location.pathname + window.location.search,
         page_title: document.title || '360 Business',
       });
     }
   }, []);
 
-  // Track reading duration when a reader opens an article in the reader modal (consented users only)
+  // Keep URL query params synced with active filters so browser refresh preserves exact view
   useEffect(() => {
-    if (!activeArticle || !cookiePreferences.analytics) return;
-    const openedAt = Date.now();
-    const slug = activeArticle.id;
-    const title = activeArticle.title;
-    trackAnalyticsEvent({
-      event_type: 'PAGE_VIEW',
-      page_path: `/articles/${slug}`,
-      page_title: title,
-      article_slug: slug,
-    });
+    if (!hasHydratedUrl) return;
+    const params = new URLSearchParams();
+    if (selectedCountry) params.set('country', selectedCountry);
+    if (selectedCategory) params.set('category', selectedCategory);
+    if (searchQuery.trim()) params.set('q', searchQuery.trim());
+    if (showSavedOnly) params.set('saved', '1');
+    const nextSearch = params.toString();
+    const nextUrl = nextSearch ? `${window.location.pathname}?${nextSearch}` : window.location.pathname;
+    if (nextUrl !== window.location.pathname + window.location.search) {
+      window.history.replaceState(null, '', nextUrl);
+    }
+  }, [hasHydratedUrl, selectedCountry, selectedCategory, searchQuery, showSavedOnly]);
 
-    return () => {
-      const seconds = Math.round((Date.now() - openedAt) / 1000);
-      if (seconds >= 2) {
-        trackAnalyticsEvent({
-          event_type: 'ARTICLE_READ',
-          page_path: `/articles/${slug}`,
-          page_title: title,
-          article_slug: slug,
-          time_spent_seconds: seconds,
-        });
-      }
-    };
-  }, [activeArticle, cookiePreferences.analytics]);
+  const markLandingSeen = () => {
+    try {
+      window.sessionStorage.setItem(LANDING_SEEN_KEY, '1');
+    } catch {
+      // Ignore private mode storage errors
+    }
+    setShowLanding(false);
+  };
 
-  const allEditorialItems = useMemo(
-    () => [...initialArticles, ...initialWeeklyArticles],
-    [initialArticles, initialWeeklyArticles]
-  );
+  const handleOpenArticle = (article: NewsArticle) => {
+    markLandingSeen();
+    router.push(`/articles/${article.id}`);
+  };
 
   const filteredArticles = useMemo(() => {
     const base = filterNewsArticles(initialArticles, {
@@ -147,11 +195,6 @@ export function NewsPlatform({
   const { lead, secondary, dispatches } = useMemo(
     () => partitionEditorialTiers(filteredArticles),
     [filteredArticles]
-  );
-
-  const relatedArticles = useMemo(
-    () => (activeArticle ? getRelatedArticles(allEditorialItems, activeArticle, 3) : []),
-    [allEditorialItems, activeArticle]
   );
 
   const activeCountryOption = getCountryByCode(selectedCountry);
@@ -357,7 +400,7 @@ export function NewsPlatform({
                   variant="lead"
                   isSaved={savedIds.includes(lead.id)}
                   onToggleSave={handleToggleSave}
-                  onOpenArticle={setActiveArticle}
+                  onOpenArticle={handleOpenArticle}
                 />
               </section>
             )}
@@ -369,7 +412,7 @@ export function NewsPlatform({
               activeCategory={selectedCategory}
               savedIds={savedIds}
               onToggleSave={handleToggleSave}
-              onOpenArticle={setActiveArticle}
+              onOpenArticle={handleOpenArticle}
             />
 
             {/* Tier 2: Sharp-Edged Structured Card Grid */}
@@ -397,7 +440,7 @@ export function NewsPlatform({
                       variant="horizontal"
                       isSaved={savedIds.includes(secondary[0].id)}
                       onToggleSave={handleToggleSave}
-                      onOpenArticle={setActiveArticle}
+                      onOpenArticle={handleOpenArticle}
                     />
                   </div>
                 ) : (
@@ -416,7 +459,7 @@ export function NewsPlatform({
                         variant="grid"
                         isSaved={savedIds.includes(article.id)}
                         onToggleSave={handleToggleSave}
-                        onOpenArticle={setActiveArticle}
+                        onOpenArticle={handleOpenArticle}
                       />
                     ))}
                   </div>
@@ -444,7 +487,7 @@ export function NewsPlatform({
                       variant="dispatch"
                       isSaved={savedIds.includes(article.id)}
                       onToggleSave={handleToggleSave}
-                      onOpenArticle={setActiveArticle}
+                      onOpenArticle={handleOpenArticle}
                     />
                   ))}
                 </div>
@@ -471,30 +514,23 @@ export function NewsPlatform({
         cookieSummary={cookieSummary}
       />
 
-      <ArticleReaderModal
-        article={activeArticle}
-        relatedArticles={relatedArticles}
-        isSaved={activeArticle ? savedIds.includes(activeArticle.id) : false}
-        onToggleSave={handleToggleSave}
-        onSelectRelated={setActiveArticle}
-        onClose={() => setActiveArticle(null)}
-      />
-
-      <BriefingModal
-        isOpen={isBriefingOpen}
-        defaultCountry={selectedCountry}
-        initialMode={briefingMode}
-        onClose={() => {
-          setIsBriefingOpen(false);
-          setBriefingMode('subscribe');
-        }}
-      />
+      {isBriefingOpen && (
+        <BriefingModal
+          isOpen={isBriefingOpen}
+          defaultCountry={selectedCountry}
+          initialMode={briefingMode}
+          onClose={() => {
+            setIsBriefingOpen(false);
+            setBriefingMode('subscribe');
+          }}
+        />
+      )}
 
       {showLanding && (
         <LandingSplash
           leadArticle={lead ?? initialArticles[0] ?? null}
-          onComplete={() => setShowLanding(false)}
-          onSelectArticle={setActiveArticle}
+          onComplete={markLandingSeen}
+          onSelectArticle={handleOpenArticle}
         />
       )}
 

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { ArrowUpRight, Bookmark } from 'lucide-react';
 import type { CountryOption, NewsArticle, NewsCategory } from '../types/news';
 import { formatArticleLocation } from '../utils/newsFilter';
@@ -11,8 +12,16 @@ interface WeeklySectionProps {
   activeCategory: NewsCategory | null;
   savedIds: string[];
   onToggleSave: (articleId: string) => void;
-  onOpenArticle: (article: NewsArticle) => void;
+  onOpenArticle?: (article: NewsArticle) => void;
 }
+
+const markLandingSeen = () => {
+  try {
+    window.sessionStorage.setItem('wb360_landing_seen_v1', '1');
+  } catch {
+    // Ignore storage errors
+  }
+};
 
 export function WeeklySection({
   articles,
@@ -20,7 +29,6 @@ export function WeeklySection({
   activeCategory,
   savedIds,
   onToggleSave,
-  onOpenArticle,
 }: WeeklySectionProps) {
   if (articles.length === 0) return null;
 
@@ -77,11 +85,11 @@ export function WeeklySection({
             companionArticles.length > 0 ? 'lg:col-span-7' : 'md:grid md:grid-cols-12 items-stretch'
           }`}
         >
-          <button
-            type="button"
-            onClick={() => onOpenArticle(coverArticle)}
+          <Link
+            href={`/articles/${coverArticle.id}`}
+            onClick={markLandingSeen}
             aria-label={`Read weekly article: ${coverArticle.title}`}
-            className={`text-left cursor-pointer focus-visible:outline-none ${
+            className={`text-left cursor-pointer focus-visible:outline-none block ${
               companionArticles.length > 0
                 ? 'border-b border-[#CEB36B]'
                 : 'md:col-span-5 border-b md:border-b-0 md:border-r border-[#CEB36B]'
@@ -96,17 +104,17 @@ export function WeeklySection({
                   : 'aspect-[16/10] md:aspect-auto md:h-full min-h-[240px]'
               }
             />
-          </button>
+          </Link>
 
           <div
             className={`p-6 sm:p-7 flex flex-col justify-between gap-5 flex-1 ${
               companionArticles.length > 0 ? '' : 'md:col-span-7'
             }`}
           >
-            <button
-              type="button"
-              onClick={() => onOpenArticle(coverArticle)}
-              className="text-left cursor-pointer focus-visible:outline-none"
+            <Link
+              href={`/articles/${coverArticle.id}`}
+              onClick={markLandingSeen}
+              className="text-left cursor-pointer focus-visible:outline-none block"
             >
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs tracking-wide text-[#6D5B45] mb-3">
                 <span className="font-semibold text-[#B81616]">Weekly Cover</span>
@@ -129,7 +137,7 @@ export function WeeklySection({
               <p className="mt-4 pt-3.5 border-t border-[#CEB36B]/70 silk-italic font-float-silk text-[1.05rem] leading-snug text-[#4D3F2E]">
                 “{coverArticle.pullQuote}”
               </p>
-            </button>
+            </Link>
 
             <div className="pt-4 border-t border-[#CEB36B] flex items-center justify-between gap-3">
               <div className="text-sm text-[#4D3F2E] min-w-0 truncate">
@@ -163,14 +171,14 @@ export function WeeklySection({
                   />
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => onOpenArticle(coverArticle)}
+                <Link
+                  href={`/articles/${coverArticle.id}`}
+                  onClick={markLandingSeen}
                   className="inline-flex items-center gap-1 font-silk text-base font-medium text-[#19130D] hover:text-[#B81616] transition-colors whitespace-nowrap cursor-pointer"
                 >
                   Read Essay
                   <ArrowUpRight size={15} strokeWidth={1.5} aria-hidden="true" />
-                </button>
+                </Link>
               </div>
             </div>
           </div>
@@ -190,10 +198,10 @@ export function WeeklySection({
                   data-category={article.category}
                   className="group flex-1 bg-[#FCF4DA] border border-[#CEB36B] rounded-none p-5 flex flex-col justify-between gap-4 transition-colors duration-150 hover:border-[#19130D]"
                 >
-                  <button
-                    type="button"
-                    onClick={() => onOpenArticle(article)}
-                    className="text-left cursor-pointer focus-visible:outline-none"
+                  <Link
+                    href={`/articles/${article.id}`}
+                    onClick={markLandingSeen}
+                    className="text-left cursor-pointer focus-visible:outline-none block"
                   >
                     <div className="flex flex-wrap items-center gap-x-2 text-xs tracking-wide text-[#6D5B45] mb-2">
                       <span className="font-semibold text-[#B81616] tabular-figures">
@@ -212,7 +220,7 @@ export function WeeklySection({
                     <p className="mt-2 font-float-prose text-[0.95rem] leading-[1.55] text-[#4D3F2E] line-clamp-2">
                       {article.excerpt}
                     </p>
-                  </button>
+                  </Link>
 
                   <div className="pt-3 border-t border-[#CEB36B]/75 flex items-center justify-between gap-2 text-xs text-[#6D5B45]">
                     <div className="min-w-0 truncate">
