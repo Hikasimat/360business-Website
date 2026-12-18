@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Menu, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronDown, Menu, Search, X } from 'lucide-react';
 import type { CountryCode, NewsCategory } from '../types/news';
 import { COUNTRIES, NEWS_CATEGORIES, getCountryByCode } from '../utils/newsFilter';
 
@@ -26,10 +26,23 @@ export function Header({
 }: HeaderProps) {
   const [isCountryOpen, setIsCountryOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [countrySearch, setCountrySearch] = useState('');
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const closeTimerRef = useRef<number | null>(null);
 
   const activeCountry = getCountryByCode(selectedCountry);
+
+  const filteredCountries = useMemo(() => {
+    const query = countrySearch.trim().toLowerCase();
+    if (!query) return COUNTRIES;
+    return COUNTRIES.filter(
+      (country) =>
+        country.name.toLowerCase().includes(query) ||
+        country.capital.toLowerCase().includes(query) ||
+        country.code.toLowerCase().includes(query) ||
+        country.region.toLowerCase().includes(query)
+    );
+  }, [countrySearch]);
 
   const clearCloseTimer = () => {
     if (closeTimerRef.current !== null) {
@@ -76,6 +89,7 @@ export function Header({
   const handleChooseCountry = (code: CountryCode | null) => {
     clearCloseTimer();
     onSelectCountry(code);
+    setCountrySearch('');
     setIsCountryOpen(false);
     setIsMobileMenuOpen(false);
   };
@@ -83,6 +97,7 @@ export function Header({
   const handleQuickCountryCategory = (code: CountryCode, category: NewsCategory) => {
     clearCloseTimer();
     onSelectCountryAndCategory(code, category);
+    setCountrySearch('');
     setIsCountryOpen(false);
     setIsMobileMenuOpen(false);
   };
@@ -166,6 +181,35 @@ export function Header({
                     )}
                   </div>
 
+                  <div className="px-3 py-2 border-b border-[#CEB36B] bg-[#F6E5AE]/45">
+                    <div className="relative">
+                      <Search
+                        size={14}
+                        strokeWidth={1.6}
+                        aria-hidden="true"
+                        className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#6D5B45]"
+                      />
+                      <input
+                        type="search"
+                        value={countrySearch}
+                        onChange={(e) => setCountrySearch(e.target.value)}
+                        placeholder={`Search ${COUNTRIES.length} countries...`}
+                        aria-label="Search countries"
+                        className="w-full pl-8 pr-7 py-1.5 bg-[#FCF4DA] border border-[#CEB36B] rounded-none text-xs text-[#19130D] placeholder:text-[#7A664C] focus:border-[#19130D] focus:outline-none"
+                      />
+                      {countrySearch && (
+                        <button
+                          type="button"
+                          onClick={() => setCountrySearch('')}
+                          aria-label="Clear country search"
+                          className="absolute right-2 top-1/2 -translate-y-1/2 text-[#6D5B45] hover:text-[#19130D] cursor-pointer"
+                        >
+                          <X size={13} />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
                   <button
                     type="button"
                     role="menuitemradio"
@@ -187,51 +231,61 @@ export function Header({
                     </span>
                   </button>
 
-                  {COUNTRIES.map((country) => {
-                    const isSelected = selectedCountry === country.code;
-                    return (
-                      <div
-                        key={country.code}
-                        className={`border-b last:border-b-0 border-[#CEB36B]/40 transition-colors duration-150 ${
-                          isSelected ? 'bg-[#E52222]/10' : 'hover:bg-[#F3DF9F]/70'
-                        }`}
-                      >
-                        <button
-                          type="button"
-                          role="menuitemradio"
-                          aria-checked={isSelected}
-                          onClick={() => handleChooseCountry(country.code)}
-                          className={`w-full text-left px-4 pt-2.5 pb-1 flex items-baseline justify-between cursor-pointer ${
-                            isSelected ? 'text-[#B81616]' : 'text-[#19130D]'
-                          }`}
-                        >
-                          <span className="font-silk text-[1.1rem] font-semibold">
-                            {country.name}
-                          </span>
-                          <span className="text-xs text-[#6D5B45]">{country.capital}</span>
-                        </button>
-                        <div className="px-4 pb-2 flex items-center gap-2 text-xs text-[#6D5B45]">
-                          {NEWS_CATEGORIES.map((category, idx) => (
-                            <span key={category} className="inline-flex items-center gap-2">
-                              {idx > 0 && <span aria-hidden="true">·</span>}
-                              <button
-                                type="button"
-                                onClick={() => handleQuickCountryCategory(country.code, category)}
-                                aria-label={`${country.name} ${category}`}
-                                className={`hover:text-[#0A0A0A] hover:underline underline-offset-2 transition-colors cursor-pointer ${
-                                  isSelected && selectedCategory === category
-                                    ? 'font-semibold text-[#B81616] underline'
-                                    : ''
-                                }`}
-                              >
-                                {category}
-                              </button>
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    );
-                  })}
+                  <div className="max-h-[380px] overflow-y-auto overscroll-contain">
+                    {filteredCountries.length === 0 ? (
+                      <p className="px-4 py-6 text-center text-xs text-[#6D5B45]">
+                        No countries matching “{countrySearch}”
+                      </p>
+                    ) : (
+                      filteredCountries.map((country) => {
+                        const isSelected = selectedCountry === country.code;
+                        return (
+                          <div
+                            key={country.code}
+                            className={`border-b last:border-b-0 border-[#CEB36B]/40 transition-colors duration-150 ${
+                              isSelected ? 'bg-[#E52222]/10' : 'hover:bg-[#F3DF9F]/70'
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              role="menuitemradio"
+                              aria-checked={isSelected}
+                              onClick={() => handleChooseCountry(country.code)}
+                              className={`w-full text-left px-4 pt-2.5 pb-1 flex items-baseline justify-between gap-2 cursor-pointer ${
+                                isSelected ? 'text-[#B81616]' : 'text-[#19130D]'
+                              }`}
+                            >
+                              <span className="font-silk text-[1.1rem] font-semibold truncate">
+                                {country.name}
+                              </span>
+                              <span className="text-xs text-[#6D5B45] shrink-0">
+                                {country.capital}
+                              </span>
+                            </button>
+                            <div className="px-4 pb-2 flex items-center gap-2 text-xs text-[#6D5B45]">
+                              {NEWS_CATEGORIES.map((category, idx) => (
+                                <span key={category} className="inline-flex items-center gap-2">
+                                  {idx > 0 && <span aria-hidden="true">·</span>}
+                                  <button
+                                    type="button"
+                                    onClick={() => handleQuickCountryCategory(country.code, category)}
+                                    aria-label={`${country.name} ${category}`}
+                                    className={`hover:text-[#0A0A0A] hover:underline underline-offset-2 transition-colors cursor-pointer ${
+                                      isSelected && selectedCategory === category
+                                        ? 'font-semibold text-[#B81616] underline'
+                                        : ''
+                                    }`}
+                                  >
+                                    {category}
+                                  </button>
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
                 </div>
               </div>
             )}
@@ -291,7 +345,23 @@ export function Header({
         >
           <div>
             <p className="font-silk italic text-sm text-white/90 mb-2">Country Edition</p>
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="relative mb-2">
+              <Search
+                size={14}
+                strokeWidth={1.6}
+                aria-hidden="true"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6D5B45]"
+              />
+              <input
+                type="search"
+                value={countrySearch}
+                onChange={(e) => setCountrySearch(e.target.value)}
+                placeholder={`Search ${COUNTRIES.length} countries...`}
+                aria-label="Search countries"
+                className="w-full pl-8 pr-3 py-2 bg-[#FCF4DA] border border-[#19130D] rounded-none text-sm text-[#19130D] placeholder:text-[#7A664C] focus:outline-none"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-1.5 max-h-56 overflow-y-auto overscroll-contain pr-0.5">
               <button
                 type="button"
                 onClick={() => handleChooseCountry(null)}
@@ -303,12 +373,12 @@ export function Header({
               >
                 All Countries
               </button>
-              {COUNTRIES.map((country) => (
+              {filteredCountries.map((country) => (
                 <button
                   key={country.code}
                   type="button"
                   onClick={() => handleChooseCountry(country.code)}
-                  className={`px-3 py-2 text-left font-silk text-base font-semibold rounded-none border transition-colors ${
+                  className={`px-3 py-2 text-left font-silk text-base font-semibold rounded-none border transition-colors truncate ${
                     selectedCountry === country.code
                       ? 'bg-[#FCF4DA] text-[#19130D] border-[#19130D]'
                       : 'bg-[#C81B1B] text-white border-white/25 hover:text-[#0A0A0A] hover:bg-[#FCF4DA]'

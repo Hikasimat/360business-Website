@@ -2,7 +2,7 @@
 
 import { Clock, ExternalLink, Globe, Mail, MapPin, Phone } from 'lucide-react';
 import type { CountryCode, NewsCategory } from '../types/news';
-import { COUNTRIES, NEWS_CATEGORIES } from '../utils/newsFilter';
+import { FEATURED_COUNTRIES, NEWS_CATEGORIES } from '../utils/newsFilter';
 
 interface FooterProps {
   onSelectCountry: (country: CountryCode | null) => void;
@@ -110,7 +110,7 @@ export function Footer({
             Regional Editions
           </h3>
           <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-[0.98rem]">
-            {COUNTRIES.map((country) => (
+            {FEATURED_COUNTRIES.map((country) => (
               <li key={country.code}>
                 <button
                   type="button"

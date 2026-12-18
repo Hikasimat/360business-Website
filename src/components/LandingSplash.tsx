@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import type { NewsArticle } from '@/types/news';
 import { getCountryByCode } from '@/utils/newsFilter';
+import { SilkFabricBackground } from './SilkFabricBackground';
 
 interface LandingSplashProps {
   leadArticle: NewsArticle | null;
@@ -79,85 +80,8 @@ export function LandingSplash({
         isExiting ? 'opacity-0 -translate-y-2 pointer-events-none' : 'opacity-100 translate-y-0'
       }`}
     >
-      {/* Billowing Golden-Milk Silk Waves Backdrop */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-        {/* Soft luminous milk-and-gold sheen */}
-        <div
-          className="silk-sheen-glow absolute -inset-x-24 top-1/4 h-72 rounded-full blur-3xl"
-          style={{
-            background:
-              'radial-gradient(ellipse at center, rgba(255, 251, 232, 0.72) 0%, rgba(244, 212, 114, 0.34) 55%, rgba(245, 220, 142, 0) 100%)',
-          }}
-        />
-
-        <svg
-          className="absolute inset-0 h-full w-full"
-          viewBox="0 0 1440 900"
-          preserveAspectRatio="none"
-          fill="none"
-        >
-          <defs>
-            <linearGradient id="silkVeilCream" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#FFFDF2" stopOpacity="0.62" />
-              <stop offset="48%" stopColor="#F8E4A0" stopOpacity="0.44" />
-              <stop offset="100%" stopColor="#E4B84B" stopOpacity="0.22" />
-            </linearGradient>
-
-            <linearGradient id="silkVeilTurmeric" x1="100%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#E8BE52" stopOpacity="0.34" />
-              <stop offset="52%" stopColor="#FBF0C9" stopOpacity="0.54" />
-              <stop offset="100%" stopColor="#DDA936" stopOpacity="0.22" />
-            </linearGradient>
-
-            <linearGradient id="silkVeilGold" x1="0%" y1="50%" x2="100%" y2="50%">
-              <stop offset="0%" stopColor="#FFF9E3" stopOpacity="0.16" />
-              <stop offset="45%" stopColor="#FFFDF4" stopOpacity="0.58" />
-              <stop offset="100%" stopColor="#DFAD3B" stopOpacity="0.28" />
-            </linearGradient>
-
-            <linearGradient id="silkThreadGold" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#C89B3C" stopOpacity="0" />
-              <stop offset="35%" stopColor="#FFF8DE" stopOpacity="0.85" />
-              <stop offset="70%" stopColor="#C99A34" stopOpacity="0.5" />
-              <stop offset="100%" stopColor="#C89B3C" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-
-          {/* Silk Veil 1 — broad sweeping ribbon rising across the canvas */}
-          <g className="silk-veil-1">
-            <path
-              d="M-140 520 C 180 340, 440 620, 780 430 C 1060 270, 1270 430, 1580 280 L 1580 510 C 1260 660, 1020 490, 750 640 C 420 820, 160 550, -140 710 Z"
-              fill="url(#silkVeilCream)"
-            />
-            <path
-              d="M-140 520 C 180 340, 440 620, 780 430 C 1060 270, 1270 430, 1580 280"
-              stroke="url(#silkThreadGold)"
-              strokeWidth="1.6"
-            />
-          </g>
-
-          {/* Silk Veil 2 — counter-drifting turmeric-gold wave */}
-          <g className="silk-veil-2">
-            <path
-              d="M-160 290 C 140 430, 460 150, 820 330 C 1100 470, 1300 220, 1600 350 L 1600 540 C 1290 420, 1080 650, 790 500 C 440 320, 150 600, -160 450 Z"
-              fill="url(#silkVeilTurmeric)"
-            />
-            <path
-              d="M-160 290 C 140 430, 460 150, 820 330 C 1100 470, 1300 220, 1600 350"
-              stroke="url(#silkThreadGold)"
-              strokeWidth="1.25"
-            />
-          </g>
-
-          {/* Silk Veil 3 — weightless upper translucent fold */}
-          <g className="silk-veil-3">
-            <path
-              d="M-120 690 C 260 540, 560 760, 940 580 C 1190 460, 1370 590, 1560 480 L 1560 690 C 1340 800, 1140 650, 890 770 C 520 940, 220 730, -120 860 Z"
-              fill="url(#silkVeilGold)"
-            />
-          </g>
-        </svg>
-      </div>
+      {/* Natural Wind-Driven Waving Silk Fabric Backdrop */}
+      <SilkFabricBackground variant="landing" className="absolute inset-0 h-full w-full" />
 
       {/* Fine Crimson Top Hairline */}
       <div className="relative z-10 w-full h-1 bg-[#E52222]" aria-hidden="true" />

@@ -1,4 +1,4 @@
-export type CountryCode = 'UAE' | 'UK' | 'US' | 'DE' | 'SG' | 'JP';
+export type CountryCode = string;
 
 export type NewsCategory = 'Industries' | 'Technology' | 'Economics';
 

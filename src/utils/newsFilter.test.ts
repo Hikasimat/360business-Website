@@ -4,17 +4,19 @@ import { NEWS_ARTICLES } from '../data/newsData';
 import { WEEKLY_ARTICLES } from '../data/weeklyArticles';
 import {
   COUNTRIES,
+  FEATURED_COUNTRIES,
   NEWS_CATEGORIES,
   buildEditionHeading,
   countArticlesByCategory,
   filterNewsArticles,
   filterWeeklyArticles,
+  getCountryByCode,
   getRelatedArticles,
   partitionEditorialTiers,
 } from './newsFilter';
 
-test('every country and category combination has at least 2 articles', () => {
-  for (const country of COUNTRIES) {
+test('every featured country and category combination has at least 2 articles', () => {
+  for (const country of FEATURED_COUNTRIES) {
     for (const category of NEWS_CATEGORIES) {
       const matched = filterNewsArticles(NEWS_ARTICLES, {
         selectedCountry: country.code,
@@ -92,8 +94,8 @@ test('getRelatedArticles excludes current article and prioritizes matching count
   assert.equal(related[0].country, current.country);
 });
 
-test('every country and category combination has a matching weekly article', () => {
-  for (const country of COUNTRIES) {
+test('every featured country and category combination has a matching weekly article', () => {
+  for (const country of FEATURED_COUNTRIES) {
     for (const category of NEWS_CATEGORIES) {
       const matched = filterWeeklyArticles(WEEKLY_ARTICLES, {
         selectedCountry: country.code,
@@ -117,4 +119,13 @@ test('global weekly articles interleave distinct countries at the front', () => 
   });
   const firstSixCountries = new Set(globalWeekly.slice(0, 6).map((a) => a.country));
   assert.equal(firstSixCountries.size, 6);
+});
+
+test('COUNTRIES includes all sovereign countries worldwide with unique codes', () => {
+  assert.ok(COUNTRIES.length >= 190, `Expected at least 190 countries, got ${COUNTRIES.length}`);
+  const uniqueCodes = new Set(COUNTRIES.map((c) => c.code));
+  assert.equal(uniqueCodes.size, COUNTRIES.length);
+  assert.equal(getCountryByCode('UAE')?.name, 'United Arab Emirates');
+  assert.equal(getCountryByCode('IN')?.name, 'India');
+  assert.equal(getCountryByCode('BR')?.name, 'Brazil');
 });

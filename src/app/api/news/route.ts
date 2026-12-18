@@ -1,10 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { isValidCountryCode } from '@/data/countries';
 import { fetchPublishedNews } from '@/lib/websiteApi';
 import type { CountryCode, NewsCategory } from '@/types/news';
 
 const querySchema = z.object({
-  country: z.enum(['UAE', 'UK', 'US', 'DE', 'SG', 'JP']).optional(),
+  country: z
+    .string()
+    .trim()
+    .refine((value) => isValidCountryCode(value), 'Unsupported country code.')
+    .optional(),
   category: z.enum(['Industries', 'Technology', 'Economics']).optional(),
   q: z.string().trim().max(120).optional(),
 });

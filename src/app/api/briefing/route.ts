@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { isValidCountryCode } from '@/data/countries';
 import { fetchExternalApi } from '@/lib/externalApi';
 
 const briefingSchema = z.object({
@@ -7,7 +8,14 @@ const briefingSchema = z.object({
   name: z.string().trim().max(150).optional().default(''),
   phone: z.string().trim().max(50).optional().default(''),
   company_name: z.string().trim().max(180).optional().default(''),
-  edition: z.enum(['ALL', 'UAE', 'UK', 'US', 'DE', 'SG', 'JP']).default('ALL'),
+  edition: z
+    .string()
+    .trim()
+    .refine(
+      (value) => value === 'ALL' || isValidCountryCode(value),
+      'Unsupported regional edition.'
+    )
+    .default('ALL'),
   consent_given: z.boolean().default(true),
   visitor_token: z.string().trim().max(120).optional().default(''),
   source_page: z.string().trim().max(500).optional().default('/'),

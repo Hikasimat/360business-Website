@@ -5,15 +5,10 @@ import type {
   NewsCategory,
   NewsFilterState,
 } from '../types/news';
+import { ALL_COUNTRIES, FEATURED_COUNTRIES } from '../data/countries';
 
-export const COUNTRIES: CountryOption[] = [
-  { code: 'UAE', name: 'United Arab Emirates', capital: 'Abu Dhabi', region: 'Middle East' },
-  { code: 'UK', name: 'United Kingdom', capital: 'London', region: 'Europe' },
-  { code: 'US', name: 'United States', capital: 'New York', region: 'North America' },
-  { code: 'DE', name: 'Germany', capital: 'Frankfurt', region: 'Europe' },
-  { code: 'SG', name: 'Singapore', capital: 'Singapore', region: 'Asia-Pacific' },
-  { code: 'JP', name: 'Japan', capital: 'Tokyo', region: 'Asia-Pacific' },
-];
+export const COUNTRIES: CountryOption[] = ALL_COUNTRIES;
+export { FEATURED_COUNTRIES };
 
 export const NEWS_CATEGORIES: NewsCategory[] = ['Industries', 'Technology', 'Economics'];
 
