@@ -108,20 +108,32 @@ export function LandingSplash({
 
       {/* Centered Editorial Cover Piece */}
       <div className="relative z-10 w-full max-w-3xl mx-auto px-6 sm:px-10 py-8 text-center flex flex-col items-center">
-        <p className="landing-reveal text-xs sm:text-[13px] uppercase tracking-[0.28em] text-[#B81616] font-medium mb-4">
+        <p className="landing-reveal sea-float-subtle text-xs sm:text-[13px] uppercase tracking-[0.28em] text-[#B81616] font-medium mb-4">
           Industries · Technology · Economics
         </p>
 
-        <h1 className="landing-reveal font-silk font-float-hero headline-balance text-5xl sm:text-7xl lg:text-[5.25rem] font-medium leading-[1.02] tracking-[0.02em] text-[#19130D]">
-          360 Business
+        <h1
+          aria-label="360 Business"
+          className="landing-reveal font-silk headline-balance text-5xl sm:text-7xl lg:text-[5.25rem] font-medium leading-[1.08] tracking-[0.02em] text-[#19130D]"
+        >
+          {'360 Business'.split('').map((char, index) => (
+            <span
+              key={index}
+              aria-hidden="true"
+              className="sea-wave-letter"
+              style={{ animationDelay: `${index * 0.16}s` }}
+            >
+              {char === ' ' ? '\u00A0' : char}
+            </span>
+          ))}
         </h1>
 
         <div
-          className="landing-reveal-delay-1 w-24 h-px bg-[#C49A3E] my-6 sm:my-7"
+          className="landing-reveal-delay-1 sea-float-subtle w-24 h-px bg-[#C49A3E] my-6 sm:my-7"
           aria-hidden="true"
         />
 
-        <p className="landing-reveal-delay-1 silk-italic font-float-silk text-xl sm:text-2xl lg:text-[1.65rem] leading-relaxed text-[#45351F] max-w-xl">
+        <p className="landing-reveal-delay-1 sea-float-swell silk-italic text-xl sm:text-2xl lg:text-[1.65rem] leading-relaxed text-[#45351F] max-w-xl">
           Independent global journalism across six international bureaus, curated in partnership
           with Plus UAE.
         </p>
@@ -134,7 +146,7 @@ export function LandingSplash({
               e.stopPropagation();
               dismiss(leadArticle);
             }}
-            className="landing-reveal-delay-2 group mt-9 sm:mt-10 w-full max-w-xl text-left bg-[#FBF2D2]/75 backdrop-blur-[3px] border border-[#C89F46] hover:border-[#19130D] rounded-none px-5 py-4 transition-colors cursor-pointer"
+            className="landing-reveal-delay-2 sea-float-subtle group mt-9 sm:mt-10 w-full max-w-xl text-left bg-[#FBF2D2]/75 backdrop-blur-[3px] border border-[#C89F46] hover:border-[#19130D] rounded-none px-5 py-4 transition-colors cursor-pointer"
           >
             <div className="flex items-center justify-between gap-3 text-[11px] uppercase tracking-[0.18em] text-[#5E4A2E] mb-1.5">
               <span>

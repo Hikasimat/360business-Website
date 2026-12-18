@@ -175,6 +175,60 @@
   animation: landingReveal 800ms cubic-bezier(0.16, 1, 0.3, 1) 240ms both;
 }
 
+/* Buoyant sea-wave floating typography for the landing page */
+@keyframes seaWaveLetter {
+  0%,
+  100% {
+    transform: translate3d(0, 4px, 0) rotate(-1.1deg);
+    text-shadow:
+      0 8px 18px rgba(25, 19, 13, 0.12),
+      0 2px 4px rgba(25, 19, 13, 0.06);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(1.1deg);
+    text-shadow:
+      0 18px 30px rgba(25, 19, 13, 0.18),
+      0 4px 8px rgba(25, 19, 13, 0.08);
+  }
+}
+
+@keyframes seaFloatSwell {
+  0%,
+  100% {
+    transform: translate3d(-2px, 3px, 0) rotate(-0.45deg);
+  }
+  50% {
+    transform: translate3d(2px, -6px, 0) rotate(0.45deg);
+  }
+}
+
+@keyframes seaFloatSubtle {
+  0%,
+  100% {
+    transform: translate3d(0, 2px, 0) rotate(0.3deg);
+  }
+  50% {
+    transform: translate3d(0, -4.5px, 0) rotate(-0.3deg);
+  }
+}
+
+.sea-wave-letter {
+  display: inline-block;
+  animation: seaWaveLetter 4.6s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  will-change: transform;
+}
+
+.sea-float-swell {
+  animation: seaFloatSwell 5.8s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  will-change: transform;
+}
+
+.sea-float-subtle {
+  animation: seaFloatSubtle 6.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  animation-delay: -1.4s;
+  will-change: transform;
+}
+
 /* Soft, wavy movement of golden silk thrown into the air */
 @keyframes silkTossPrimary {
   0%,
